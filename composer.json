@@ -1,0 +1,20 @@
+{
+    "name": "pick-n-go/application",
+    "description": "Application web e-commerce généraliste PICK-N-GO",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "flightphp/core": "^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "scripts": {
+        "start": "php -S localhost:8000 -t public public/index.php"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

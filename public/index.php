@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+$config = require dirname(__DIR__) . '/app/Config/config.php';
+
+use App\Core\View;
+
+try {
+    require APP_PATH . '/Routes.php';
+    Flight::start();
+} catch (Throwable $exception) {
+    http_response_code(500);
+    echo '<h1>Une erreur est survenue</h1>';
+
+    if (($config['debug'] ?? false) === true) {
+        echo '<pre>' . htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8') . '</pre>';
+    }
+}
