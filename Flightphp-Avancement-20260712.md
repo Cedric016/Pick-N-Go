@@ -165,10 +165,10 @@ Suite de 52 vérifications HTTP sur le serveur local, avec un compte par rôle. 
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -180,7 +180,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 09/12/26 | 6h | … | … | … |
 
 ---
 
