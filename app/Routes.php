@@ -10,6 +10,13 @@ use App\Core\View;
 Flight::route('GET /', [new HomeController(), 'index']);
 Flight::route('GET /products', [new ProductController(), 'index']);
 Flight::route('GET /customers', [new CustomerController(), 'index']);
+Flight::route('GET /customers/create', [new CustomerController(), 'create']);
+Flight::route('POST /customers', [new CustomerController(), 'store']);
+Flight::route('GET /customers/@id', [new CustomerController(), 'show']);
+Flight::route('GET /customers/@id/edit', [new CustomerController(), 'edit']);
+Flight::route('POST /customers/@id', [new CustomerController(), 'update']);
+Flight::route('GET /customers/@id/delete', [new CustomerController(), 'confirmDelete']);
+Flight::route('POST /customers/@id/delete', [new CustomerController(), 'destroy']);
 
 Flight::route('GET /health', function (): void {
     Flight::json([

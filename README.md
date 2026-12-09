@@ -84,7 +84,11 @@ PICK-N-GO/
 
 - `/` : accueil
 - `/products` : catalogue de démonstration depuis SQLite
-- `/customers` : page de préparation de la gestion des clients
+- `/customers` : liste, recherche et pagination des clients
+- `/customers/create` : formulaire de création d'un client
+- `/customers/{id}` : détail d'un client
+- `/customers/{id}/edit` : modification d'un client
+- `/customers/{id}/delete` : confirmation puis suppression logique d'un client
 - `/health` : vérification simple de l'application
 
 ## 5. Base de données

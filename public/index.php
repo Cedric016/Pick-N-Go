@@ -14,6 +14,10 @@ if (PHP_SAPI === 'cli-server') {
 require dirname(__DIR__) . '/vendor/autoload.php';
 $config = require dirname(__DIR__) . '/app/Config/config.php';
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 use App\Core\View;
 
 try {

@@ -1,11 +1,77 @@
-<section class="page-heading">
-    <p class="eyebrow">ADMINISTRATION</p>
-    <h1>Gestion des clients</h1>
-    <p>Cette section est prête à recevoir la première fonctionnalité complète du projet.</p>
+<section class="page-heading customer-heading">
+    <div>
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1>Gestion des clients</h1>
+        <p><?= (int) $total ?> client<?= $total > 1 ? 's' : '' ?> actif<?= $total > 1 ? 's' : '' ?>.</p>
+    </div>
+    <a class="button" href="/customers/create">Ajouter un client</a>
 </section>
 
-<div class="notice">
-    <strong>À développer :</strong>
-    liste des clients, recherche, pagination, détail, création, modification,
-    validation côté serveur et suppression avec confirmation.
-</div>
+<?php if (!empty($flash)): ?>
+    <div class="notice success-notice" role="status">
+        <?= htmlspecialchars((string) $flash, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php endif; ?>
+
+<form class="search-form" method="get" action="/customers">
+    <label for="q">Rechercher un client</label>
+    <div class="search-row">
+        <input id="q" type="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, e-mail ou téléphone">
+        <button class="button" type="submit">Rechercher</button>
+        <?php if ($search !== ''): ?>
+            <a class="button button-secondary" href="/customers">Effacer</a>
+        <?php endif; ?>
+    </div>
+</form>
+
+<?php if (empty($customers)): ?>
+    <div class="empty-state">
+        <h2>Aucun client trouvé</h2>
+        <p><?= $search !== '' ? 'Essayez une autre recherche.' : 'Ajoutez le premier client pour commencer.' ?></p>
+    </div>
+<?php else: ?>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>E-mail</th>
+                    <th>Téléphone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($customers as $customer): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($customer['last_name'] . ' ' . $customer['first_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($customer['email'] ?? '—', ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($customer['phone'] ?? '—', ENT_QUOTES, 'UTF-8') ?></td>
+                        <td class="table-actions">
+                            <a href="/customers/<?= (int) $customer['id'] ?>">Voir</a>
+                            <a href="/customers/<?= (int) $customer['id'] ?>/edit">Modifier</a>
+                            <a class="danger-link" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer</a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <?php if ($pages > 1): ?>
+        <nav class="pagination" aria-label="Pagination des clients">
+            <?php for ($pageNumber = 1; $pageNumber <= $pages; $pageNumber++): ?>
+                <?php
+                    $query = http_build_query([
+                        'q' => $search,
+                        'page' => $pageNumber,
+                    ]);
+                ?>
+                <?php if ($pageNumber === $page): ?>
+                    <span aria-current="page"><?= $pageNumber ?></span>
+                <?php else: ?>
+                    <a href="/customers?<?= htmlspecialchars($query, ENT_QUOTES, 'UTF-8') ?>"><?= $pageNumber ?></a>
+                <?php endif; ?>
+            <?php endfor; ?>
+        </nav>
+    <?php endif; ?>
+<?php endif; ?>

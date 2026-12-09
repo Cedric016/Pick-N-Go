@@ -28,7 +28,7 @@
 | 3 | Premier « Hello » avec Flight | Terminé | … |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | Terminé | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 6 | Première entité de bout en bout (clients) | Terminé | 2026-12-09 |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
@@ -113,17 +113,17 @@ Entités : users, customers, categories, products, orders, order_lines (détail 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 2026-12-09 | les deux |
+| Pagination | [x] | 2026-12-09 | les deux |
+| Détail | [x] | 2026-12-09 | les deux |
+| Page 404 pour un identifiant inexistant | [x] | 2026-12-09 | les deux |
+| Formulaire de création avec validation côté serveur | [x] | 2026-12-09 | les deux |
+| Modification | [x] | 2026-12-09 | les deux |
+| Suppression avec confirmation | [x] | 2026-12-09 | les deux |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+Le CRUD utilise un contrôleur pour gérer les requêtes HTTP, un modèle pour isoler les accès PDO/SQLite et des vues PHP distinctes. Les données sont échappées dans les vues, les formulaires vérifient un jeton CSRF et les champs sont validés côté serveur avant toute écriture. Les identifiants invalides ou inexistants affichent une page 404. La suppression est logique (`deleted_at`) afin de préserver l’historique et les données liées.
 
 ---
 
