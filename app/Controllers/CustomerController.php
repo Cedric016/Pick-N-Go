@@ -33,10 +33,8 @@ final class CustomerController
             'pages' => $result['pages'],
             'total' => $result['total'],
             'canDelete' => Auth::hasRole(...self::DELETERS),
-            'flash' => $_SESSION['flash'] ?? null,
+            'flash' => $this->consumeFlash(),
         ]);
-
-        unset($_SESSION['flash']);
     }
 
     public function show(string $id): void
@@ -48,10 +46,8 @@ final class CustomerController
             'title' => 'Fiche client',
             'customer' => $customer,
             'canDelete' => Auth::hasRole(...self::DELETERS),
-            'flash' => $_SESSION['flash'] ?? null,
+            'flash' => $this->consumeFlash(),
         ]);
-
-        unset($_SESSION['flash']);
     }
 
     public function create(): void
@@ -63,6 +59,7 @@ final class CustomerController
             'errors' => [],
             'action' => '/customers',
             'method' => 'POST',
+            'flash' => $this->consumeFlash(),
         ]);
     }
 
@@ -77,10 +74,11 @@ final class CustomerController
         if ($data['errors'] !== []) {
             View::render('customers/form', [
                 'title' => 'Créer un client',
-                'customer' => $data['values'],
+                'customer' => array_merge($this->emptyCustomer(), $data['values']),
                 'errors' => $data['errors'],
                 'action' => '/customers',
                 'method' => 'POST',
+                'flash' => null,
             ]);
             return;
         }
@@ -100,6 +98,7 @@ final class CustomerController
             'errors' => [],
             'action' => '/customers/' . $customer['id'],
             'method' => 'POST',
+            'flash' => $this->consumeFlash(),
         ]);
     }
 
@@ -120,6 +119,7 @@ final class CustomerController
                 'errors' => $data['errors'],
                 'action' => '/customers/' . $customer['id'],
                 'method' => 'POST',
+                'flash' => null,
             ]);
             return;
         }
@@ -136,6 +136,7 @@ final class CustomerController
         View::render('customers/delete', [
             'title' => 'Supprimer un client',
             'customer' => $customer,
+            'flash' => $this->consumeFlash(),
         ]);
     }
 
@@ -223,15 +224,35 @@ final class CustomerController
 
     private function redirectWithFlash(string $url, string $message): never
     {
-        $_SESSION['flash'] = $message;
+        $_SESSION['flash'] = ['type' => 'success', 'message' => $message];
         header('Location: ' . $url);
         exit;
     }
 
     private function redirectWithError(string $url, string $message): never
     {
-        $_SESSION['flash'] = $message;
+        $_SESSION['flash'] = ['type' => 'error', 'message' => $message];
         header('Location: ' . $url);
         exit;
+    }
+
+    private function consumeFlash(): ?array
+    {
+        $flash = $_SESSION['flash'] ?? null;
+        unset($_SESSION['flash']);
+
+        if (is_string($flash) && $flash !== '') {
+            return ['type' => 'success', 'message' => $flash];
+        }
+
+        if (
+            is_array($flash)
+            && in_array($flash['type'] ?? null, ['success', 'error'], true)
+            && is_string($flash['message'] ?? null)
+        ) {
+            return $flash;
+        }
+
+        return null;
     }
 }

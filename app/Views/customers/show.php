@@ -1,15 +1,9 @@
-<?php use App\Core\Csrf; ?>
-
 <section class="page-heading">
     <p class="eyebrow">ADMINISTRATION</p>
     <h1><?= htmlspecialchars($customer['first_name'] . ' ' . $customer['last_name'], ENT_QUOTES, 'UTF-8') ?></h1>
 </section>
 
-<?php if (!empty($flash)): ?>
-    <div class="notice success-notice" role="status">
-        <?= htmlspecialchars((string) $flash, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
+<?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'customers' . DIRECTORY_SEPARATOR . '_flash.php'; ?>
 
 <dl class="detail-card">
     <div><dt>Prénom</dt><dd><?= htmlspecialchars($customer['first_name'], ENT_QUOTES, 'UTF-8') ?></dd></div>

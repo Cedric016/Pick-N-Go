@@ -1,3 +1,5 @@
+<?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'customers' . DIRECTORY_SEPARATOR . '_flash.php'; ?>
+
 <section class="page-heading customer-heading">
     <div>
         <p class="eyebrow">ADMINISTRATION</p>
@@ -6,12 +8,6 @@
     </div>
     <a class="button" href="/customers/create">Ajouter un client</a>
 </section>
-
-<?php if (!empty($flash)): ?>
-    <div class="notice success-notice" role="status">
-        <?= htmlspecialchars((string) $flash, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
 
 <form class="search-form" method="get" action="/customers">
     <label for="q">Rechercher un client</label>
@@ -26,8 +22,15 @@
 
 <?php if (empty($customers)): ?>
     <div class="empty-state">
-        <h2>Aucun client trouvé</h2>
-        <p><?= $search !== '' ? 'Essayez une autre recherche.' : 'Ajoutez le premier client pour commencer.' ?></p>
+        <?php if ($search !== ''): ?>
+            <h2>Aucun client ne correspond à cette recherche</h2>
+            <p>Essayez un autre nom, une autre adresse e-mail ou un autre téléphone.</p>
+            <a class="button button-secondary" href="/customers">Effacer la recherche</a>
+        <?php else: ?>
+            <h2>La liste des clients est vide</h2>
+            <p>Ajoutez votre premier client pour commencer à gérer votre clientèle.</p>
+            <a class="button" href="/customers/create">Ajouter le premier client</a>
+        <?php endif; ?>
     </div>
 <?php else: ?>
     <div class="table-wrapper">

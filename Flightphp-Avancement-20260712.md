@@ -140,11 +140,11 @@ Le CRUD utilise un contrôleur pour gérer les requêtes HTTP, un modèle pour i
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [x] | 2026-12-09 | … |
-| Connexion avec mot de passe haché | [x] | 2026-12-09 | … |
-| Déconnexion | [x] | 2026-12-09 | … |
-| Protection des pages selon le rôle | [x] | 2026-12-09 | … |
-| Contrôle des droits sur chaque route | [x] | 2026-12-09 | … |
+| Inscription | [x] | 2026-12-09 | les deux |
+| Connexion avec mot de passe haché | [x] | 2026-12-09 |  les deux|
+| Déconnexion | [x] | 2026-12-09 | les deux |
+| Protection des pages selon le rôle | [x] | 2026-12-09 | les deux |
+| Contrôle des droits sur chaque route | [x] | 2026-12-09 | les deux |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -155,8 +155,8 @@ Suite de 52 vérifications HTTP sur le serveur local, avec un compte par rôle. 
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …

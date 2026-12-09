@@ -5,6 +5,8 @@
     <h1>Supprimer ce client ?</h1>
 </section>
 
+<?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'customers' . DIRECTORY_SEPARATOR . '_flash.php'; ?>
+
 <div class="confirm-card">
     <p>
         Voulez-vous supprimer
