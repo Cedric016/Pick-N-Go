@@ -19,6 +19,6 @@ Flight::route('GET /health', function (): void {
 });
 
 Flight::map('notFound', function (): void {
-    http_response_code(404);
+    Flight::response()->status(404);
     View::render('errors/404', ['title' => 'Page introuvable']);
 });

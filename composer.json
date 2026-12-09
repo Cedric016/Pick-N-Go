@@ -2,6 +2,7 @@
     "name": "pick-n-go/application",
     "description": "Application web e-commerce généraliste PICK-N-GO",
     "type": "project",
+    "license": "proprietary",
     "require": {
         "php": ">=8.1",
         "flightphp/core": "^3.0"

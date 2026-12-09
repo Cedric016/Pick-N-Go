@@ -16,6 +16,8 @@ Vérifier les extensions :
 php -m
 ```
 
+Les extensions `pdo_sqlite` et `sqlite3` doivent apparaître dans la liste. Si elles n'apparaissent pas, activez-les dans le fichier `php.ini` de votre PHP (retirer le `;` devant `extension=pdo_sqlite` et `extension=sqlite3`), puis relancez `php -m`.
+
 ## 2. Installation sous Windows / PowerShell
 
 Ouvrir PowerShell dans le dossier du projet :
@@ -38,6 +40,20 @@ Si la commande `composer start` ne fonctionne pas :
 ```powershell
 php -S localhost:8000 -t public public/index.php
 ```
+
+### PHP installé avec XAMPP (exemple sur ce poste)
+
+Le PHP de XAMPP ne lit pas toujours son `php.ini` automatiquement. Dans ce cas, indiquez le fichier explicitement :
+
+```powershell
+$php = "C:\xampp\php\windowsXamppPhp\php.exe"
+$ini = "C:\xampp\php\php.ini"
+& $php -c $ini -m                          # vérifier pdo_sqlite et sqlite3
+& $php -c $ini scripts/init-db.php         # créer la base
+& $php -c $ini -S localhost:8000 -t public public/index.php
+```
+
+Vérifier aussi que `curl` et `openssl` sont chargés si Composer échoue au téléchargement.
 
 ## 3. Structure
 
@@ -112,7 +128,14 @@ git push
 
 Ne versionnez pas `vendor/` ni le fichier SQLite local. Le schéma et les données de démonstration (`database/*.sql`) doivent être versionnés.
 
-## 8. Prochaine étape conseillée
+## 8. Dépannage
+
+- **Page sans style (CSS non chargé) :** le serveur doit être lancé avec `public/index.php` comme routeur (commande ci-dessus). Les fichiers de `public/assets/` sont alors servis directement.
+- **Page inexistante :** `/inexistante` doit renvoyer une page 404 avec le code HTTP 404.
+- **`php` bloqué par Windows (« stratégie de contrôle d'application ») :** utiliser un autre PHP (par exemple celui de XAMPP, section 2) ou demander à l'administrateur d'autoriser l'exécutable.
+- **Base à recréer proprement :** relancer `scripts/init-db.php` ne supprime rien. Ne supprimez `storage/pickngo.sqlite` qu'après une sauvegarde, car il peut contenir des données saisies.
+
+## 9. Prochaine étape conseillée
 
 1. Installer les dépendances.
 2. Initialiser la base.

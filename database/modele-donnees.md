@@ -1,0 +1,86 @@
+# Modèle de données PICK-N-GO
+
+Schéma décrit à partir de `database/schema.sql`. Il n'est pas la source de vérité : en cas d'écart, c'est `schema.sql` qui fait foi.
+
+```mermaid
+erDiagram
+    customers ||--o{ orders : "passe"
+    customers |o--o| users : "peut être lié à"
+    categories ||--o{ products : "classe"
+    products ||--o{ order_lines : "figure dans"
+    orders ||--o{ order_lines : "contient"
+
+    users {
+        INTEGER id PK
+        INTEGER customer_id FK "nullable"
+        TEXT email UK
+        TEXT password_hash
+        TEXT role "utilisateur, gestionnaire, administrateur"
+        INTEGER is_active "0 ou 1"
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    customers {
+        INTEGER id PK
+        TEXT first_name
+        TEXT last_name
+        TEXT email UK "nullable"
+        TEXT phone
+        TEXT address
+        TEXT deleted_at "suppression logique"
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    categories {
+        INTEGER id PK
+        TEXT name UK
+        TEXT description
+        TEXT deleted_at "suppression logique"
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    products {
+        INTEGER id PK
+        INTEGER category_id FK
+        TEXT name
+        TEXT description
+        REAL price "supérieur ou égal à 0"
+        INTEGER stock_quantity "supérieur ou égal à 0"
+        TEXT deleted_at "suppression logique"
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    orders {
+        INTEGER id PK
+        INTEGER customer_id FK
+        TEXT order_number UK
+        TEXT status "en_attente, confirmee, preparee, livree, annulee"
+        REAL total_amount "supérieur ou égal à 0"
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    order_lines {
+        INTEGER id PK
+        INTEGER order_id FK
+        INTEGER product_id FK
+        INTEGER quantity "supérieur à 0"
+        REAL unit_price "supérieur ou égal à 0"
+    }
+```
+
+## Contraintes de suppression (d'après `schema.sql`)
+
+| Relation | Comportement à la suppression |
+|---|---|
+| `users.customer_id` → `customers` | `SET NULL` : le compte reste, sans client lié |
+| `products.category_id` → `categories` | `RESTRICT` : une catégorie utilisée ne peut pas être supprimée |
+| `orders.customer_id` → `customers` | `RESTRICT` : un client ayant des commandes ne peut pas être supprimé |
+| `order_lines.order_id` → `orders` | `CASCADE` : supprimer une commande supprime ses lignes |
+| `order_lines.product_id` → `products` | `RESTRICT` : un produit présent dans une commande ne peut pas être supprimé |
+
+Autres contraintes : `products` a l'unicité `(category_id, name)`. Les index sont sur `products.category_id`, `orders.customer_id` et `order_lines.order_id`.
