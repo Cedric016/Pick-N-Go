@@ -49,7 +49,9 @@
                         <td class="table-actions">
                             <a href="/customers/<?= (int) $customer['id'] ?>">Voir</a>
                             <a href="/customers/<?= (int) $customer['id'] ?>/edit">Modifier</a>
-                            <a class="danger-link" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer</a>
+                            <?php if (!empty($canDelete)): ?>
+                                <a class="danger-link" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer</a>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

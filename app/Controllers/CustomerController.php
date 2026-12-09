@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\View;
 use App\Models\Customer;
 
 final class CustomerController
 {
+    /** Consulter et saisir les clients. */
+    private const WRITERS = [Auth::ROLE_USER, Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
+    /** Supprimer un client (suppression logique). */
+    private const DELETERS = [Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
+
     public function index(): void
     {
+        Auth::requireRole(...self::WRITERS);
         $search = trim((string) ($_GET['q'] ?? ''));
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, [
             'options' => ['default' => 1, 'min_range' => 1],
@@ -25,6 +32,7 @@ final class CustomerController
             'page' => $result['page'],
             'pages' => $result['pages'],
             'total' => $result['total'],
+            'canDelete' => Auth::hasRole(...self::DELETERS),
             'flash' => $_SESSION['flash'] ?? null,
         ]);
 
@@ -33,11 +41,13 @@ final class CustomerController
 
     public function show(string $id): void
     {
+        Auth::requireRole(...self::WRITERS);
         $customer = $this->findCustomer($id);
 
         View::render('customers/show', [
             'title' => 'Fiche client',
             'customer' => $customer,
+            'canDelete' => Auth::hasRole(...self::DELETERS),
             'flash' => $_SESSION['flash'] ?? null,
         ]);
 
@@ -46,6 +56,7 @@ final class CustomerController
 
     public function create(): void
     {
+        Auth::requireRole(...self::WRITERS);
         View::render('customers/form', [
             'title' => 'Créer un client',
             'customer' => $this->emptyCustomer(),
@@ -57,6 +68,7 @@ final class CustomerController
 
     public function store(): void
     {
+        Auth::requireRole(...self::WRITERS);
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
             $this->redirectWithError('/customers/create', 'Jeton de sécurité invalide. Veuillez réessayer.');
         }
@@ -79,6 +91,7 @@ final class CustomerController
 
     public function edit(string $id): void
     {
+        Auth::requireRole(...self::WRITERS);
         $customer = $this->findCustomer($id);
 
         View::render('customers/form', [
@@ -92,6 +105,7 @@ final class CustomerController
 
     public function update(string $id): void
     {
+        Auth::requireRole(...self::WRITERS);
         $customer = $this->findCustomer($id);
 
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
@@ -116,6 +130,7 @@ final class CustomerController
 
     public function confirmDelete(string $id): void
     {
+        Auth::requireRole(...self::DELETERS);
         $customer = $this->findCustomer($id);
 
         View::render('customers/delete', [
@@ -126,6 +141,7 @@ final class CustomerController
 
     public function destroy(string $id): void
     {
+        Auth::requireRole(...self::DELETERS);
         $customer = $this->findCustomer($id);
 
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {

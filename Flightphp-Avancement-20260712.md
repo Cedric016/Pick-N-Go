@@ -26,10 +26,10 @@
 | 1 | Organisation du binôme | À faire | … |
 | 2 | Environnement installé | Terminé | … |
 | 3 | Premier « Hello » avec Flight | Terminé | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
 | 5 | Modèle de données et base SQLite | Terminé | … |
 | 6 | Première entité de bout en bout (clients) | Terminé | 2026-12-09 |
-| 7 | Authentification et rôles | À faire | … |
+| 7 | Authentification et rôles | Terminé | 2026-12-09 |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -50,7 +50,7 @@
 
 ## Étape 2 : Environnement
 
-- [x] PHP installé (version : 8.5.5)
+- [x] PHP installé (version : 8.1.25, XAMPP ; le PHP 8.5.5 initialement prévu est bloqué sur ce poste par Device Guard)
 - [x] Composer installé (version : 2.9.5)
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
@@ -75,14 +75,23 @@
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| S'inscrire, se connecter | Oui | Oui (déconnexion) | Oui (déconnexion) | Oui (déconnexion) |
+| Voir le catalogue produits | À décider | Oui | Oui | Oui |
+| Voir et saisir les clients (liste, détail, création, modification) | Non | Oui | Oui | Oui |
+| Supprimer un client (logique) | Non | Non | Oui | Oui |
+| Créer et modifier un produit | Non | Non | Oui | Oui |
+| Créer et modifier une commande | Non | Oui | Oui | Oui |
+| Annuler une commande | Non | Non | Oui | Oui |
+| Voir le tableau de bord | Non | Non | Oui | Oui |
+| Gérer les comptes et les rôles | Non | Non | Non | Oui |
+| Suppression définitive | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
 
@@ -131,15 +140,15 @@ Le CRUD utilise un contrôleur pour gérer les requêtes HTTP, un modèle pour i
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 2026-12-09 | … |
+| Connexion avec mot de passe haché | [x] | 2026-12-09 | … |
+| Déconnexion | [x] | 2026-12-09 | … |
+| Protection des pages selon le rôle | [x] | 2026-12-09 | … |
+| Contrôle des droits sur chaque route | [x] | 2026-12-09 | … |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Suite de 52 vérifications HTTP sur le serveur local, avec un compte par rôle. Résultat : tous réussis. Un visiteur est renvoyé vers la connexion sur toutes les pages clients, avec un refus sur les actions (création, suppression). Un utilisateur reçoit une 403 pour la suppression, même en changeant l'identifiant dans l'adresse (`/customers/1/delete`). Un changement de rôle ou la désactivation d'un compte en base s'applique dès la requête suivante. Les jetons CSRF invalides sont refusés. Les mots de passe sont hachés (bcrypt) et n'apparaissent jamais dans les pages.
 
 ---
 

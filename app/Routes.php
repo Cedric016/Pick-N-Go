@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AuthController;
 use App\Controllers\CustomerController;
 use App\Controllers\HomeController;
 use App\Controllers\ProductController;
@@ -17,6 +18,12 @@ Flight::route('GET /customers/@id/edit', [new CustomerController(), 'edit']);
 Flight::route('POST /customers/@id', [new CustomerController(), 'update']);
 Flight::route('GET /customers/@id/delete', [new CustomerController(), 'confirmDelete']);
 Flight::route('POST /customers/@id/delete', [new CustomerController(), 'destroy']);
+
+Flight::route('GET /login', [new AuthController(), 'showLogin']);
+Flight::route('POST /login', [new AuthController(), 'login']);
+Flight::route('GET /register', [new AuthController(), 'showRegister']);
+Flight::route('POST /register', [new AuthController(), 'register']);
+Flight::route('POST /logout', [new AuthController(), 'logout']);
 
 Flight::route('GET /health', function (): void {
     Flight::json([

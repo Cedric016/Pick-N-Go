@@ -90,6 +90,11 @@ nav a:hover { color: var(--primary); }
 .customer-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
 .customer-heading p { margin-bottom: 0; }
 .success-notice { border-left-color: #198754; color: #17683f; }
+.error-notice { border-left-color: #a12626; color: #7d1d1d; }
+.nav-user { color: var(--ink); font-weight: 700; }
+.nav-logout { margin: 0; }
+.link-button { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; cursor: pointer; }
+.link-button:hover { color: var(--primary); }
 .search-form { margin: 24px 0; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .search-form label { display: block; margin-bottom: 7px; font-weight: 800; }
 .search-row { display: flex; gap: 10px; }

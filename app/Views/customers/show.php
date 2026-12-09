@@ -22,6 +22,8 @@
 
 <div class="form-actions">
     <a class="button" href="/customers/<?= (int) $customer['id'] ?>/edit">Modifier</a>
-    <a class="button button-danger" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer</a>
+    <?php if (!empty($canDelete)): ?>
+        <a class="button button-danger" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer</a>
+    <?php endif; ?>
     <a class="button button-secondary" href="/customers">Retour à la liste</a>
 </div>

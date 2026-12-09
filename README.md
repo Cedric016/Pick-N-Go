@@ -84,11 +84,13 @@ PICK-N-GO/
 
 - `/` : accueil
 - `/products` : catalogue de démonstration depuis SQLite
-- `/customers` : liste, recherche et pagination des clients
-- `/customers/create` : formulaire de création d'un client
-- `/customers/{id}` : détail d'un client
-- `/customers/{id}/edit` : modification d'un client
-- `/customers/{id}/delete` : confirmation puis suppression logique d'un client
+- `/register` : inscription (compte `utilisateur`)
+- `/login` : connexion ; `/logout` : déconnexion (formulaire POST)
+- `/customers` : liste, recherche et pagination des clients (connexion requise)
+- `/customers/create` : formulaire de création d'un client (connexion requise)
+- `/customers/{id}` : détail d'un client (connexion requise)
+- `/customers/{id}/edit` : modification d'un client (connexion requise)
+- `/customers/{id}/delete` : confirmation puis suppression logique d'un client (gestionnaire ou administrateur)
 - `/health` : vérification simple de l'application
 
 ## 5. Base de données
@@ -103,6 +105,16 @@ php scripts/init-db.php
 
 Attention : le script initialise la base en exécutant le schéma et les données de démonstration. Il ne supprime pas la base existante.
 
+## 5 bis. Premier compte administrateur
+
+Les comptes s'inscrivent sur `/register` et reçoivent le rôle `utilisateur`. Le premier administrateur se crée en ligne de commande :
+
+```powershell
+php scripts/create-admin.php
+```
+
+Le script demande l'e-mail puis le mot de passe (8 à 72 caractères). Attention : le mot de passe s'affiche pendant la saisie. Ne pas le taper devant un tiers.
+
 ## 6. Entités prévues
 
 - `users` : comptes et rôles
@@ -112,7 +124,7 @@ Attention : le script initialise la base en exécutant le schéma et les donnée
 - `orders` : commandes
 - `order_lines` : lignes de commande
 
-Les clés étrangères sont activées dans PDO. Les règles métier détaillées, les validations, la gestion des sessions, les droits d'accès et les CRUD complets sont à implémenter selon le cahier des charges.
+Les clés étrangères sont activées dans PDO. Authentification (inscription, connexion, déconnexion) et droits par rôle sont en place. Les produits, les commandes et les autres fonctions du cahier des charges restent à implémenter.
 
 ## 7. Travail en binôme avec Git
 

@@ -14,7 +14,17 @@
             <nav aria-label="Navigation principale">
                 <a href="/">Accueil</a>
                 <a href="/products">Produits</a>
-                <a href="/customers">Clients</a>
+                <?php if (\App\Core\Auth::check()): ?>
+                    <a href="/customers">Clients</a>
+                    <span class="nav-user"><?= htmlspecialchars(\App\Core\Auth::user()['email'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <form class="nav-logout" method="post" action="/logout">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+                        <button type="submit" class="link-button">Déconnexion</button>
+                    </form>
+                <?php else: ?>
+                    <a href="/login">Connexion</a>
+                    <a href="/register">Créer un compte</a>
+                <?php endif; ?>
             </nav>
         </div>
     </header>
