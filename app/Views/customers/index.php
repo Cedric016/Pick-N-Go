@@ -2,7 +2,7 @@
 
 <section class="page-heading customer-heading">
     <div>
-        <p class="eyebrow">ADMINISTRATION</p>
+        <p class="eyebrow">Administration</p>
         <h1>Gestion des clients</h1>
         <p><?= (int) $total ?> client<?= $total > 1 ? 's' : '' ?> actif<?= $total > 1 ? 's' : '' ?>.</p>
     </div>

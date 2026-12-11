@@ -1,7 +1,7 @@
 <?php use App\Core\Csrf; ?>
 
 <section class="page-heading">
-    <p class="eyebrow">COMPTE</p>
+    <p class="eyebrow">Compte</p>
     <h1>Mon profil</h1>
     <p>Rôle : <strong><?= htmlspecialchars($role, ENT_QUOTES, 'UTF-8') ?></strong>. Seul un administrateur peut modifier le rôle.</p>
 </section>

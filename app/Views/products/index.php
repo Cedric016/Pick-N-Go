@@ -1,6 +1,5 @@
 <section class="page-heading product-heading">
     <div>
-        <p class="eyebrow">PICK-N-GO</p>
         <h1>Catalogue des produits</h1>
         <p>Les produits actifs avec leur catégorie.</p>
     </div>

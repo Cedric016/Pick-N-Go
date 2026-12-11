@@ -22,6 +22,14 @@ final class Order
         self::STATUS_CANCELLED,
     ];
 
+    /** Libellés affichés à l'utilisateur ; les valeurs enregistrées restent celles de STATUSES. */
+    public const STATUS_LABELS = [
+        self::STATUS_DRAFT => 'Brouillon',
+        self::STATUS_VALIDATED => 'Validée',
+        self::STATUS_DELIVERED => 'Livrée',
+        self::STATUS_CANCELLED => 'Annulée',
+    ];
+
     public static function search(array $filters, ?int $customerId = null): array
     {
         // Les commandes restent visibles même si le client a été supprimé logiquement

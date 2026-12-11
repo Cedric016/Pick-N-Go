@@ -1,7 +1,7 @@
 <?php use App\Core\Csrf; ?>
 
 <section class="page-heading">
-    <p class="eyebrow">ACCÈS</p>
+    <p class="eyebrow">Accès</p>
     <h1>Connexion</h1>
     <p>Connectez-vous pour gérer les clients et les commandes.</p>
 </section>

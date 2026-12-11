@@ -1,7 +1,7 @@
 <?php $breadcrumbs = [['Commandes', '/orders'], [$order['order_number'], null]]; ?>
 <section class="page-heading order-heading">
     <div>
-        <p class="eyebrow">COMMANDE</p>
+        <p class="eyebrow">Commande</p>
         <h1><?= htmlspecialchars($order['order_number'], ENT_QUOTES, 'UTF-8') ?></h1>
         <p>Client : <?= htmlspecialchars($order['first_name'] . ' ' . $order['last_name'], ENT_QUOTES, 'UTF-8') ?></p>
     </div>
@@ -10,7 +10,7 @@
 <?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
 
 <dl class="detail-card">
-    <div><dt>Statut</dt><dd><?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+    <div><dt>Statut</dt><dd><span class="status status-<?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(\App\Models\Order::STATUS_LABELS[$order['status']] ?? $order['status'], ENT_QUOTES, 'UTF-8') ?></span></dd></div>
     <div><dt>Total</dt><dd><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</dd></div>
     <div><dt>Créée le</dt><dd><?= htmlspecialchars($order['created_at'], ENT_QUOTES, 'UTF-8') ?></dd></div>
 </dl>
@@ -39,7 +39,7 @@
         <label for="status">Changer le statut</label>
         <select id="status" name="status" required>
             <?php foreach (\App\Models\Order::STATUSES as $status): ?>
-                <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $status === $order['status'] ? 'selected' : '' ?>><?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $status === $order['status'] ? 'selected' : '' ?>><?= htmlspecialchars(\App\Models\Order::STATUS_LABELS[$status] ?? $status, ENT_QUOTES, 'UTF-8') ?></option>
             <?php endforeach; ?>
         </select>
         <button class="button" type="submit">Mettre à jour</button>
