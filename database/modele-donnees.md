@@ -15,6 +15,8 @@ erDiagram
         INTEGER customer_id FK "nullable"
         TEXT email UK
         TEXT password_hash
+        TEXT first_name "nullable, profil"
+        TEXT last_name "nullable, profil"
         TEXT role "utilisateur, gestionnaire, administrateur"
         INTEGER is_active "0 ou 1"
         TEXT created_at

@@ -33,12 +33,63 @@ final class User
         return $user === false ? null : $user;
     }
 
-    public static function emailExists(string $email): bool
+    public static function emailExists(string $email, ?int $exceptId = null): bool
     {
-        $statement = Database::connection()->prepare('SELECT COUNT(*) FROM users WHERE email = :email');
-        $statement->execute(['email' => $email]);
+        $sql = 'SELECT COUNT(*) FROM users WHERE email = :email';
+        $parameters = ['email' => $email];
+
+        if ($exceptId !== null) {
+            $sql .= ' AND id != :except_id';
+            $parameters['except_id'] = $exceptId;
+        }
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($parameters);
 
         return (int) $statement->fetchColumn() > 0;
+    }
+
+    /** Compte actif avec ses informations de profil (et le hash, pour vérifier le mot de passe). */
+    public static function findById(int $id): ?array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT id, customer_id, email, password_hash, role, first_name, last_name
+             FROM users WHERE id = :id AND is_active = 1'
+        );
+        $statement->execute(['id' => $id]);
+        $user = $statement->fetch();
+
+        return $user === false ? null : $user;
+    }
+
+    /** Met à jour nom, prénom et e-mail. Le rôle et le client lié ne sont jamais modifiés ici. */
+    public static function updateProfile(int $id, ?string $firstName, ?string $lastName, string $email): bool
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE users
+             SET first_name = :first_name,
+                 last_name = :last_name,
+                 email = :email,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id'
+        );
+
+        return $statement->execute([
+            'id' => $id,
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => $email,
+        ]);
+    }
+
+    /** Remplace le hash du mot de passe. Le hash doit déjà être calculé (password_hash). */
+    public static function updatePassword(int $id, string $passwordHash): bool
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE users SET password_hash = :password_hash, updated_at = CURRENT_TIMESTAMP WHERE id = :id'
+        );
+
+        return $statement->execute(['id' => $id, 'password_hash' => $passwordHash]);
     }
 
     /**

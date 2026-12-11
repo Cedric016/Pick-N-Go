@@ -42,7 +42,7 @@
 | 4 | Formulaires complets | Terminé | 2026-12-11 |
 | 5 | Suppression logique et suppression définitive | Terminé | 2026-12-11 |
 | 6 | Tableau de bord | Terminé | 2026-12-11 |
-| 7 | Profil et paramètres | À faire | … |
+| 7 | Profil et paramètres | Terminé | 2026-12-11 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -170,12 +170,14 @@ ORDER BY day ASC;
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Choix de conception :** le nom est stocké sur le compte (`users.first_name`, `users.last_name`, nullables) et non sur la fiche client, car un compte peut ne pas être lié à un client. Le contrôleur ne lit que le prénom, le nom et l'e-mail dans le formulaire. L'e-mail doit rester unique parmi les autres comptes. Le nouveau mot de passe suit les règles de l'inscription (8 à 72 octets), doit être confirmé et différer de l'ancien. Pour une base créée avant cette étape : `php scripts/migrate-user-profile.php`.
+
+**Résultat du test :** un compte « utilisateur » envoie un profil contenant `role=administrateur` et `customer_id=1`. L'enregistrement est accepté, mais en base le rôle reste `utilisateur` et le client lié reste inchangé ; le compte n'obtient aucun droit d'administration (purge d'un produit refusée, 403). Tests réalisés sur une copie de la base migrée : 39 contrôles réussis (accès, modification du nom et de l'e-mail, e-mail déjà utilisé, erreurs de saisie avec valeurs conservées, jeton CSRF absent, ancien mot de passe faux ou vide, nouveau mot de passe trop court, confirmation différente, nouveau identique à l'ancien, changement valide suivi d'une connexion avec l'ancien mot de passe refusé et le nouveau accepté).
 
 ---
 
@@ -239,6 +241,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 4 | Claude | Relire les formulaires, repérer les écarts entre contrôles client et serveur, corriger les erreurs 500 de commande | Requêtes HTTP sur une copie de la base : client invalide, produit inexistant, prix à 3 décimales, ligne invalide, commande valide, modification de brouillon | Contrôle d'existence des produits, client invalide sans erreur 500, lignes saisies conservées, erreurs près des champs, prix limité à 2 décimales |
 | 6 | Claude Code | Ajouter le tableau de bord : commandes du jour, chiffre d'affaires, commandes en attente, choix de la période et graphique | Requêtes HTTP (accès par rôle, périodes invalides, rendu) ; chiffres comparés à la base de test (450 000 Ar = 135 000 + 315 000, 1 commande du jour, 2 en attente) | Définitions retenues (brouillons et annulées exclus du chiffre d'affaires), périodes rapides, tableau repliable sous le graphique |
 | 5 | Claude | Ajouter la suppression logique des produits, la suppression définitive réservée à l'administrateur, le blocage des données liées | Tests HTTP sur une copie de la base par rôle (utilisateur, gestionnaire, administrateur), jeton CSRF absent, contrôle des lignes en base | Commandes conservées quand un client est supprimé logiquement, purge bloquée si commandes ou lignes de commande, message d'erreur sur la page de confirmation |
+| 7 | Claude | Ajouter la page profil : nom, e-mail, changement de mot de passe avec l'ancien, et refus de tout champ « rôle » | Tests HTTP sur une copie de la base migrée : validation, e-mail unique, jeton CSRF, mot de passe, rôle et client lié inchangés en base, connexion avec l'ancien et le nouveau mot de passe | Nom stocké sur le compte et non sur la fiche client, script de migration pour les bases existantes, rôle affiché en lecture seule |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

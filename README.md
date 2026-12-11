@@ -94,6 +94,8 @@ PICK-N-GO/
 - `/orders/{id}/edit` : modification d'une commande `draft`
 - `/orders/{id}/status` : changement de statut (gestionnaire ou administrateur)
 - `/orders?q=...&status=...&from=...&to=...&category_id=...&sort=...&direction=...` : recherche, filtres et tri côté serveur
+- `/profile` : profil du compte connecté (nom, prénom, e-mail) ; le rôle n'est jamais modifiable ici
+- `/profile/password` : changement de mot de passe (ancien mot de passe obligatoire)
 - `/register` : inscription (compte `utilisateur`)
 - `/login` : connexion ; `/logout` : déconnexion (formulaire POST)
 - `/customers` : liste, recherche et pagination des clients (connexion requise)
@@ -119,6 +121,12 @@ Si une base créée avant l'étape 2 contient les anciens statuts français, mig
 
 ```powershell
 php scripts/migrate-order-status.php
+```
+
+Pour une base créée avant l'étape 7 (profil), ajoutez les colonnes `first_name` et `last_name` à `users` :
+
+```powershell
+php scripts/migrate-user-profile.php
 ```
 
 ## 5 bis. Premier compte administrateur

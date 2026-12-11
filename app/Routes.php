@@ -8,6 +8,7 @@ use App\Controllers\DashboardController;
 use App\Controllers\HomeController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
+use App\Controllers\ProfileController;
 use App\Core\View;
 
 Flight::route('GET /', [new HomeController(), 'index']);
@@ -38,6 +39,10 @@ Flight::route('POST /customers/@id/delete', [new CustomerController(), 'destroy'
 Flight::route('POST /customers/@id/purge', [new CustomerController(), 'purge']);
 
 Flight::route('GET /dashboard', [new DashboardController(), 'index']);
+
+Flight::route('GET /profile', [new ProfileController(), 'show']);
+Flight::route('POST /profile', [new ProfileController(), 'update']);
+Flight::route('POST /profile/password', [new ProfileController(), 'changePassword']);
 
 Flight::route('GET /login', [new AuthController(), 'showLogin']);
 Flight::route('POST /login', [new AuthController(), 'login']);

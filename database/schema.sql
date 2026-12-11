@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS users (
     customer_id INTEGER UNIQUE,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
+    first_name TEXT,
+    last_name TEXT,
     role TEXT NOT NULL DEFAULT 'utilisateur'
         CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
     is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
