@@ -129,6 +129,12 @@ Pour une base créée avant l'étape 7 (profil), ajoutez les colonnes `first_nam
 php scripts/migrate-user-profile.php
 ```
 
+Pour une base créée avant l'ajout des photos produits, ajoutez la colonne `image` à `products` :
+
+```powershell
+php scripts/migrate-product-image.php
+```
+
 ## 5 bis. Premier compte administrateur
 
 Les comptes s'inscrivent sur `/register` et reçoivent le rôle `utilisateur`. Le premier administrateur se crée en ligne de commande :

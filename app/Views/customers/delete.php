@@ -1,4 +1,7 @@
-<?php use App\Core\Csrf; ?>
+<?php
+use App\Core\Csrf;
+$breadcrumbs = [['Clients', '/customers'], [$customer['first_name'] . ' ' . $customer['last_name'], '/customers/' . (int) $customer['id']], ['Supprimer', null]];
+?>
 
 <section class="page-heading">
     <p class="eyebrow">CONFIRMATION</p>

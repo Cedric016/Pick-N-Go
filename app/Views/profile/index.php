@@ -6,12 +6,7 @@
     <p>Rôle : <strong><?= htmlspecialchars($role, ENT_QUOTES, 'UTF-8') ?></strong>. Seul un administrateur peut modifier le rôle.</p>
 </section>
 
-<?php if (!empty($flash)): ?>
-    <?php $isError = ($flash['type'] ?? 'success') === 'error'; ?>
-    <div class="notice <?= $isError ? 'error-notice' : 'success-notice' ?>" role="<?= $isError ? 'alert' : 'status' ?>">
-        <?= htmlspecialchars($flash['message'], ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
+<?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
 
 <form class="form-card" method="post" action="/profile">
     <h2>Informations du compte</h2>

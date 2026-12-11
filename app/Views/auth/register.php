@@ -8,6 +8,7 @@
 
 <?php if (!empty($errors['form'])): ?>
     <div class="notice error-notice" role="alert">
+        <strong>Erreur :</strong>
         <?= htmlspecialchars($errors['form'], ENT_QUOTES, 'UTF-8') ?>
     </div>
 <?php endif; ?>

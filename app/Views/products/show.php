@@ -1,3 +1,4 @@
+<?php $breadcrumbs = [['Catalogue', '/products'], [$product['name'], null]]; ?>
 <section class="page-heading product-heading">
     <div>
         <p class="eyebrow"><?= htmlspecialchars($product['category_name'], ENT_QUOTES, 'UTF-8') ?></p>
@@ -5,10 +6,10 @@
     </div>
 </section>
 
-<?php if (!empty($flash)): ?>
-    <div class="notice success-notice" role="status">
-        <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
-    </div>
+<?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
+
+<?php if (!empty($product['image'])): ?>
+    <img class="product-image product-image-large" src="<?= htmlspecialchars($product['image'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>">
 <?php endif; ?>
 
 <dl class="detail-card">

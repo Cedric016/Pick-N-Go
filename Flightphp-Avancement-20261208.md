@@ -43,7 +43,7 @@
 | 5 | Suppression logique et suppression définitive | Terminé | 2026-12-11 |
 | 6 | Tableau de bord | Terminé | 2026-12-11 |
 | 7 | Profil et paramètres | Terminé | 2026-12-11 |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 2026-12-11 |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -183,15 +183,17 @@ ORDER BY day ASC;
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Choix de conception :** après une erreur de saisie, le formulaire ne répond plus directement au POST : on redirige vers la page du formulaire (GET) avec la saisie et les erreurs gardées en session (`App\Core\FormState`, méthode Post/Redirect/Get). Un rafraîchissement ne propose donc jamais de renvoyer le formulaire. Les messages passent tous par un même partiel, avec le libellé « Succès : » ou « Erreur : ». Le fil d'Ariane est fourni par le layout à partir de la variable `$breadcrumbs` de chaque vue. Le bouton de soumission affiche « Envoi en cours… » et se réactive au retour depuis le cache du navigateur. En cas d'erreur serveur, la page affiche un message générique : le détail technique n'est écrit que dans le journal du serveur.
+
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** vérifié par requêtes HTTP sur une copie de la base : après une erreur de saisie sur client, produit, commande, profil et connexion, la redirection mène à la page du formulaire, qui affiche les erreurs et la saisie ; une seconde lecture n'affiche plus les erreurs. Une erreur serveur ne montre aucune trace (test avec une route temporaire). Le bouton « retour » et le rafraîchissement dans un vrai navigateur restent à vérifier par le binôme sur les écrans client, produit et commande.
 
 ---
 

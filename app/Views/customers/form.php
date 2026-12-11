@@ -1,4 +1,9 @@
-<?php use App\Core\Csrf; ?>
+<?php
+use App\Core\Csrf;
+$breadcrumbs = $customer['id'] === null
+    ? [['Clients', '/customers'], ['Nouveau client', null]]
+    : [['Clients', '/customers'], [$customer['first_name'] . ' ' . $customer['last_name'], '/customers/' . (int) $customer['id']], ['Modifier', null]];
+?>
 
 <section class="page-heading">
     <p class="eyebrow">ADMINISTRATION</p>

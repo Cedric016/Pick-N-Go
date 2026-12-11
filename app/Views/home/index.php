@@ -19,7 +19,7 @@
         <article class="info-card">
             <span class="card-number">01</span>
             <h3>Des catégories variées</h3>
-            <p>Électronique, mode, maison, beauté, fournitures, sport et loisirs.</p>
+            <p>Électronique, mode, pack cuisine, beauté, fournitures, sport et loisirs.</p>
         </article>
         <article class="info-card">
             <span class="card-number">02</span>

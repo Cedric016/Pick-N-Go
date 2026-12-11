@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\FormState;
 use App\Core\View;
 use App\Models\Customer;
 use App\Models\Category;
@@ -59,12 +60,13 @@ final class OrderController
             exit;
         }
 
+        $state = FormState::pull('order');
         View::render('orders/form', [
             'title' => 'Créer une commande',
-            'order' => $this->emptyOrder($customerId),
+            'order' => array_merge($this->emptyOrder($customerId), $state['values']),
             'customers' => $canManage ? Customer::allActive() : [],
             'products' => Product::all(),
-            'errors' => [],
+            'errors' => $state['errors'],
             'action' => '/orders',
             'method' => 'POST',
             'canManage' => $canManage,
@@ -98,18 +100,7 @@ final class OrderController
         }
 
         if ($errors !== []) {
-            View::render('orders/form', [
-                'title' => 'Créer une commande',
-                'order' => array_merge($this->emptyOrder($customerId), ['lines' => $lines['rows']]),
-                'customers' => $canManage ? Customer::allActive() : [],
-                'products' => Product::all(),
-                'errors' => $errors,
-                'action' => '/orders',
-                'method' => 'POST',
-                'canManage' => $canManage,
-                'flash' => null,
-            ]);
-            return;
+            FormState::redirect('order', '/orders/create', ['customer_id' => $customerId, 'lines' => $lines['rows']], $errors);
         }
 
         $id = Order::create((int) $customerId, $lines['values']);
@@ -127,12 +118,13 @@ final class OrderController
             exit;
         }
 
+        $state = FormState::pull('order');
         View::render('orders/form', [
             'title' => 'Modifier une commande',
-            'order' => $order,
+            'order' => array_merge($order, $state['values']),
             'customers' => [],
             'products' => Product::all(),
-            'errors' => [],
+            'errors' => $state['errors'],
             'action' => '/orders/' . $order['id'],
             'method' => 'POST',
             'canManage' => Auth::hasRole(...self::WRITERS),
@@ -157,18 +149,7 @@ final class OrderController
 
         $lines = $this->collectLines();
         if ($lines['errors'] !== []) {
-            View::render('orders/form', [
-                'title' => 'Modifier une commande',
-                'order' => array_merge($order, ['lines' => $lines['rows']]),
-                'customers' => [],
-                'products' => Product::all(),
-                'errors' => $lines['errors'],
-                'action' => '/orders/' . $order['id'],
-                'method' => 'POST',
-                'canManage' => Auth::hasRole(...self::WRITERS),
-                'flash' => null,
-            ]);
-            return;
+            FormState::redirect('order', '/orders/' . $order['id'] . '/edit', ['lines' => $lines['rows']], $lines['errors']);
         }
 
         Order::update((int) $order['id'], $lines['values']);
@@ -336,23 +317,35 @@ final class OrderController
 
     private function redirectWithFlash(string $url, string $message): never
     {
-        $_SESSION['flash'] = $message;
+        $_SESSION['flash'] = ['type' => 'success', 'message' => $message];
         header('Location: ' . $url);
         exit;
     }
 
     private function redirectWithError(string $url, string $message): never
     {
-        $_SESSION['flash'] = $message;
+        $_SESSION['flash'] = ['type' => 'error', 'message' => $message];
         header('Location: ' . $url);
         exit;
     }
 
-    private function consumeFlash(): ?string
+    private function consumeFlash(): ?array
     {
         $flash = $_SESSION['flash'] ?? null;
         unset($_SESSION['flash']);
 
-        return is_string($flash) && $flash !== '' ? $flash : null;
+        if (is_string($flash) && $flash !== '') {
+            return ['type' => 'success', 'message' => $flash];
+        }
+
+        if (
+            is_array($flash)
+            && in_array($flash['type'] ?? null, ['success', 'error'], true)
+            && is_string($flash['message'] ?? null)
+        ) {
+            return $flash;
+        }
+
+        return null;
     }
 }

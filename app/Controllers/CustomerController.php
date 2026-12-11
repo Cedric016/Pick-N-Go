@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\FormState;
 use App\Core\View;
 use App\Models\Customer;
 
@@ -55,10 +56,11 @@ final class CustomerController
     public function create(): void
     {
         Auth::requireRole(...self::WRITERS);
+        $state = FormState::pull('customer');
         View::render('customers/form', [
             'title' => 'Créer un client',
-            'customer' => $this->emptyCustomer(),
-            'errors' => [],
+            'customer' => array_merge($this->emptyCustomer(), $state['values']),
+            'errors' => $state['errors'],
             'action' => '/customers',
             'method' => 'POST',
             'flash' => $this->consumeFlash(),
@@ -74,15 +76,7 @@ final class CustomerController
 
         $data = $this->collectAndValidate();
         if ($data['errors'] !== []) {
-            View::render('customers/form', [
-                'title' => 'Créer un client',
-                'customer' => array_merge($this->emptyCustomer(), $data['values']),
-                'errors' => $data['errors'],
-                'action' => '/customers',
-                'method' => 'POST',
-                'flash' => null,
-            ]);
-            return;
+            FormState::redirect('customer', '/customers/create', $data['values'], $data['errors']);
         }
 
         $id = Customer::create($data['values']);
@@ -93,11 +87,12 @@ final class CustomerController
     {
         Auth::requireRole(...self::WRITERS);
         $customer = $this->findCustomer($id);
+        $state = FormState::pull('customer');
 
         View::render('customers/form', [
             'title' => 'Modifier un client',
-            'customer' => $customer,
-            'errors' => [],
+            'customer' => array_merge($customer, $state['values']),
+            'errors' => $state['errors'],
             'action' => '/customers/' . $customer['id'],
             'method' => 'POST',
             'flash' => $this->consumeFlash(),
@@ -115,15 +110,7 @@ final class CustomerController
 
         $data = $this->collectAndValidate((int) $customer['id']);
         if ($data['errors'] !== []) {
-            View::render('customers/form', [
-                'title' => 'Modifier un client',
-                'customer' => array_merge($customer, $data['values']),
-                'errors' => $data['errors'],
-                'action' => '/customers/' . $customer['id'],
-                'method' => 'POST',
-                'flash' => null,
-            ]);
-            return;
+            FormState::redirect('customer', '/customers/' . $customer['id'] . '/edit', $data['values'], $data['errors']);
         }
 
         Customer::update((int) $customer['id'], $data['values']);

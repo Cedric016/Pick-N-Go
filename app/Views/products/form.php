@@ -1,15 +1,16 @@
-<?php use App\Core\Csrf; ?>
+<?php
+use App\Core\Csrf;
+$breadcrumbs = $product['id'] === null
+    ? [['Catalogue', '/products'], ['Nouveau produit', null]]
+    : [['Catalogue', '/products'], [$product['name'], '/products/' . (int) $product['id']], ['Modifier', null]];
+?>
 
 <section class="page-heading">
     <p class="eyebrow">CATALOGUE</p>
     <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
 </section>
 
-<?php if (!empty($flash)): ?>
-    <div class="notice error-notice" role="alert">
-        <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
+<?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
 
 <form class="form-card" method="<?= htmlspecialchars($method, ENT_QUOTES, 'UTF-8') ?>" action="<?= htmlspecialchars($action, ENT_QUOTES, 'UTF-8') ?>">
     <?php if (!empty($errors)): ?>
