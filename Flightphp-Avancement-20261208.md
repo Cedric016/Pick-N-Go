@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** Aucun point bloquant relevé lors des vérifications locales. La recréation SQLite a été vérifiée sur une base vide, puis la base locale a été restaurée.
 
 ---
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
+| 1 | Produits et catégories | Terminé | 2026-12-11 |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -53,15 +53,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 2026-12-11 | les deux |
+| Liste des produits avec leur catégorie | [x] | 2026-12-11 | les deux |
+| Détail d'un produit | [x] | 2026-12-11 | les deux |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 2026-12-11 | les deux |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 2026-12-11 | les deux |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+Les tables `categories` et `products` utilisent une clé primaire auto-incrémentée. `products.category_id` est obligatoire et pointe vers `categories` avec `ON DELETE RESTRICT`, afin d'éviter une suppression de catégorie encore utilisée. Le prix est un `REAL` positif ou nul et le stock est un entier positif ou nul. L'unicité `(category_id, name)` évite deux produits portant le même nom dans une catégorie. Les produits supprimés restent masqués grâce à `deleted_at`.
 
 ---
 

@@ -4,16 +4,226 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Auth;
+use App\Core\Csrf;
 use App\Core\View;
+use App\Models\Category;
 use App\Models\Product;
 
 final class ProductController
 {
+    private const READERS = [Auth::ROLE_USER, Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
+    private const WRITERS = [Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
+
     public function index(): void
     {
+        Auth::requireRole(...self::READERS);
         View::render('products/index', [
             'title' => 'Catalogue',
             'products' => Product::all(),
+            'canWrite' => Auth::hasRole(...self::WRITERS),
+            'flash' => $this->consumeFlash(),
         ]);
+    }
+
+    public function show(string $id): void
+    {
+        Auth::requireRole(...self::READERS);
+        $product = $this->findProduct($id);
+
+        View::render('products/show', [
+            'title' => $product['name'],
+            'product' => $product,
+            'canWrite' => Auth::hasRole(...self::WRITERS),
+            'flash' => $this->consumeFlash(),
+        ]);
+    }
+
+    public function create(): void
+    {
+        Auth::requireRole(...self::WRITERS);
+        View::render('products/form', [
+            'title' => 'Ajouter un produit',
+            'product' => $this->emptyProduct(),
+            'categories' => Category::all(),
+            'errors' => [],
+            'action' => '/products',
+            'method' => 'POST',
+            'flash' => $this->consumeFlash(),
+        ]);
+    }
+
+    public function store(): void
+    {
+        Auth::requireRole(...self::WRITERS);
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            $this->redirectWithError('/products/create', 'Jeton de sécurité invalide. Veuillez réessayer.');
+        }
+
+        $data = $this->collectAndValidate();
+        if ($data['errors'] !== []) {
+            View::render('products/form', [
+                'title' => 'Ajouter un produit',
+                'product' => array_merge($this->emptyProduct(), $data['values']),
+                'categories' => Category::all(),
+                'errors' => $data['errors'],
+                'action' => '/products',
+                'method' => 'POST',
+                'flash' => null,
+            ]);
+            return;
+        }
+
+        $id = Product::create($data['values']);
+        $this->redirectWithFlash('/products/' . $id, 'Le produit a été créé avec succès.');
+    }
+
+    public function edit(string $id): void
+    {
+        Auth::requireRole(...self::WRITERS);
+        $product = $this->findProduct($id);
+
+        View::render('products/form', [
+            'title' => 'Modifier un produit',
+            'product' => $product,
+            'categories' => Category::all(),
+            'errors' => [],
+            'action' => '/products/' . $product['id'],
+            'method' => 'POST',
+            'flash' => $this->consumeFlash(),
+        ]);
+    }
+
+    public function update(string $id): void
+    {
+        Auth::requireRole(...self::WRITERS);
+        $product = $this->findProduct($id);
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            $this->redirectWithError('/products/' . $product['id'] . '/edit', 'Jeton de sécurité invalide. Veuillez réessayer.');
+        }
+
+        $data = $this->collectAndValidate((int) $product['id']);
+        if ($data['errors'] !== []) {
+            View::render('products/form', [
+                'title' => 'Modifier un produit',
+                'product' => array_merge($product, $data['values']),
+                'categories' => Category::all(),
+                'errors' => $data['errors'],
+                'action' => '/products/' . $product['id'],
+                'method' => 'POST',
+                'flash' => null,
+            ]);
+            return;
+        }
+
+        Product::update((int) $product['id'], $data['values']);
+        $this->redirectWithFlash('/products/' . $product['id'], 'Le produit a été modifié avec succès.');
+    }
+
+    private function findProduct(string $id): array
+    {
+        $productId = filter_var($id, FILTER_VALIDATE_INT);
+        $product = $productId !== false ? Product::find((int) $productId) : null;
+
+        if ($product === null) {
+            http_response_code(404);
+            View::render('errors/404', ['title' => 'Produit introuvable']);
+            exit;
+        }
+
+        return $product;
+    }
+
+    private function emptyProduct(): array
+    {
+        return [
+            'id' => null,
+            'category_id' => '',
+            'name' => '',
+            'description' => '',
+            'price' => '',
+            'stock_quantity' => '',
+        ];
+    }
+
+    private function collectAndValidate(?int $exceptId = null): array
+    {
+        $values = [
+            'category_id' => trim((string) ($_POST['category_id'] ?? '')),
+            'name' => trim((string) ($_POST['name'] ?? '')),
+            'description' => trim((string) ($_POST['description'] ?? '')),
+            'price' => trim((string) ($_POST['price'] ?? '')),
+            'stock_quantity' => trim((string) ($_POST['stock_quantity'] ?? '')),
+        ];
+        $errors = [];
+
+        $categoryId = filter_var($values['category_id'], FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if ($categoryId === false || Category::find((int) $categoryId) === null) {
+            $errors['category_id'] = 'Choisissez une catégorie valide.';
+        } else {
+            $values['category_id'] = (int) $categoryId;
+        }
+
+        if ($values['name'] === '' || mb_strlen($values['name']) < 2) {
+            $errors['name'] = 'Le nom doit contenir au moins 2 caractères.';
+        } elseif (mb_strlen($values['name']) > 120) {
+            $errors['name'] = 'Le nom ne doit pas dépasser 120 caractères.';
+        }
+
+        if (mb_strlen($values['description']) > 1000) {
+            $errors['description'] = 'La description ne doit pas dépasser 1000 caractères.';
+        }
+
+        $price = filter_var($values['price'], FILTER_VALIDATE_FLOAT);
+        if ($price === false || $price < 0) {
+            $errors['price'] = 'Le prix doit être un nombre supérieur ou égal à 0.';
+        } else {
+            $values['price'] = (float) $price;
+        }
+
+        $stock = filter_var($values['stock_quantity'], FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 0],
+        ]);
+        if ($stock === false) {
+            $errors['stock_quantity'] = 'Le stock doit être un entier supérieur ou égal à 0.';
+        } else {
+            $values['stock_quantity'] = (int) $stock;
+        }
+
+        if (
+            !isset($errors['category_id'])
+            && !isset($errors['name'])
+            && Product::nameExists($values['name'], (int) $values['category_id'], $exceptId)
+        ) {
+            $errors['name'] = 'Un produit portant ce nom existe déjà dans cette catégorie.';
+        }
+
+        return ['values' => $values, 'errors' => $errors];
+    }
+
+    private function redirectWithFlash(string $url, string $message): never
+    {
+        $_SESSION['flash'] = $message;
+        header('Location: ' . $url);
+        exit;
+    }
+
+    private function redirectWithError(string $url, string $message): never
+    {
+        $_SESSION['flash'] = $message;
+        header('Location: ' . $url);
+        exit;
+    }
+
+    private function consumeFlash(): ?string
+    {
+        $flash = $_SESSION['flash'] ?? null;
+        unset($_SESSION['flash']);
+
+        return is_string($flash) && $flash !== '' ? $flash : null;
     }
 }

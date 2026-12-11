@@ -31,4 +31,92 @@ final class Product
 
         return Database::connection()->query($sql)->fetchAll();
     }
+
+    public static function find(int $id): ?array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT
+                p.id,
+                p.category_id,
+                p.name,
+                p.description,
+                p.price,
+                p.stock_quantity,
+                p.created_at,
+                p.updated_at,
+                c.name AS category_name
+             FROM products p
+             INNER JOIN categories c ON c.id = p.category_id
+             WHERE p.id = :id
+               AND p.deleted_at IS NULL
+               AND c.deleted_at IS NULL'
+        );
+        $statement->execute(['id' => $id]);
+        $product = $statement->fetch();
+
+        return $product === false ? null : $product;
+    }
+
+    public static function nameExists(string $name, int $categoryId, ?int $exceptId = null): bool
+    {
+        $sql = 'SELECT COUNT(*)
+                FROM products
+                WHERE name = :name
+                  AND category_id = :category_id
+                  AND deleted_at IS NULL';
+        $parameters = [
+            'name' => $name,
+            'category_id' => $categoryId,
+        ];
+
+        if ($exceptId !== null) {
+            $sql .= ' AND id != :except_id';
+            $parameters['except_id'] = $exceptId;
+        }
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($parameters);
+
+        return (int) $statement->fetchColumn() > 0;
+    }
+
+    public static function create(array $data): int
+    {
+        $statement = Database::connection()->prepare(
+            'INSERT INTO products (category_id, name, description, price, stock_quantity)
+             VALUES (:category_id, :name, :description, :price, :stock_quantity)'
+        );
+        $statement->execute([
+            'category_id' => $data['category_id'],
+            'name' => $data['name'],
+            'description' => $data['description'] !== '' ? $data['description'] : null,
+            'price' => $data['price'],
+            'stock_quantity' => $data['stock_quantity'],
+        ]);
+
+        return (int) Database::connection()->lastInsertId();
+    }
+
+    public static function update(int $id, array $data): bool
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE products
+             SET category_id = :category_id,
+                 name = :name,
+                 description = :description,
+                 price = :price,
+                 stock_quantity = :stock_quantity,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id AND deleted_at IS NULL'
+        );
+
+        return $statement->execute([
+            'id' => $id,
+            'category_id' => $data['category_id'],
+            'name' => $data['name'],
+            'description' => $data['description'] !== '' ? $data['description'] : null,
+            'price' => $data['price'],
+            'stock_quantity' => $data['stock_quantity'],
+        ]);
+    }
 }

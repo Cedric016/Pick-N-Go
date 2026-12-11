@@ -10,6 +10,11 @@ use App\Core\View;
 
 Flight::route('GET /', [new HomeController(), 'index']);
 Flight::route('GET /products', [new ProductController(), 'index']);
+Flight::route('GET /products/create', [new ProductController(), 'create']);
+Flight::route('POST /products', [new ProductController(), 'store']);
+Flight::route('GET /products/@id', [new ProductController(), 'show']);
+Flight::route('GET /products/@id/edit', [new ProductController(), 'edit']);
+Flight::route('POST /products/@id', [new ProductController(), 'update']);
 Flight::route('GET /customers', [new CustomerController(), 'index']);
 Flight::route('GET /customers/create', [new CustomerController(), 'create']);
 Flight::route('POST /customers', [new CustomerController(), 'store']);

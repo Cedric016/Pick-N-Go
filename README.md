@@ -83,7 +83,10 @@ PICK-N-GO/
 ## 4. Routes disponibles
 
 - `/` : accueil
-- `/products` : catalogue de démonstration depuis SQLite
+- `/products` : catalogue des produits actifs avec leur catégorie (connexion requise)
+- `/products/create` : création d'un produit (gestionnaire ou administrateur)
+- `/products/{id}` : détail d'un produit (connexion requise)
+- `/products/{id}/edit` : modification d'un produit (gestionnaire ou administrateur)
 - `/register` : inscription (compte `utilisateur`)
 - `/login` : connexion ; `/logout` : déconnexion (formulaire POST)
 - `/customers` : liste, recherche et pagination des clients (connexion requise)
@@ -124,7 +127,7 @@ Le script demande l'e-mail puis le mot de passe (8 à 72 caractères). Attention
 - `orders` : commandes
 - `order_lines` : lignes de commande
 
-Les clés étrangères sont activées dans PDO. Authentification (inscription, connexion, déconnexion) et droits par rôle sont en place. Les produits, les commandes et les autres fonctions du cahier des charges restent à implémenter.
+Les clés étrangères sont activées dans PDO. Authentification (inscription, connexion, déconnexion), droits par rôle et gestion des produits avec leurs catégories sont en place. Les commandes et les autres fonctions du cahier des charges restent à implémenter.
 
 ## 7. Travail en binôme avec Git
 

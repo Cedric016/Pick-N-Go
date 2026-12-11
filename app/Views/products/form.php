@@ -1,0 +1,81 @@
+<?php use App\Core\Csrf; ?>
+
+<section class="page-heading">
+    <p class="eyebrow">CATALOGUE</p>
+    <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+</section>
+
+<?php if (!empty($flash)): ?>
+    <div class="notice error-notice" role="alert">
+        <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php endif; ?>
+
+<form class="form-card" method="<?= htmlspecialchars($method, ENT_QUOTES, 'UTF-8') ?>" action="<?= htmlspecialchars($action, ENT_QUOTES, 'UTF-8') ?>">
+    <?php if (!empty($errors)): ?>
+        <div class="notice error-notice form-error-summary" role="alert">
+            <strong>Vérifiez les champs signalés :</strong>
+            <ul>
+                <?php foreach ($errors as $error): ?>
+                    <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+
+    <div class="form-grid">
+        <div class="form-field form-field-full">
+            <label for="category_id">Catégorie <span aria-hidden="true">*</span></label>
+            <select id="category_id" name="category_id" required aria-describedby="category_id_error">
+                <option value="">Choisissez une catégorie</option>
+                <?php foreach ($categories as $category): ?>
+                    <option value="<?= (int) $category['id'] ?>" <?= (string) $category['id'] === (string) $product['category_id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <?php if (!empty($errors['category_id'])): ?>
+                <small id="category_id_error" class="field-error"><?= htmlspecialchars($errors['category_id'], ENT_QUOTES, 'UTF-8') ?></small>
+            <?php endif; ?>
+        </div>
+
+        <div class="form-field form-field-full">
+            <label for="name">Nom <span aria-hidden="true">*</span></label>
+            <input id="name" name="name" required minlength="2" maxlength="120" value="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>" aria-describedby="name_error">
+            <?php if (!empty($errors['name'])): ?>
+                <small id="name_error" class="field-error"><?= htmlspecialchars($errors['name'], ENT_QUOTES, 'UTF-8') ?></small>
+            <?php endif; ?>
+        </div>
+
+        <div class="form-field form-field-full">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" maxlength="1000" rows="5" aria-describedby="description_error"><?= htmlspecialchars($product['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+            <?php if (!empty($errors['description'])): ?>
+                <small id="description_error" class="field-error"><?= htmlspecialchars($errors['description'], ENT_QUOTES, 'UTF-8') ?></small>
+            <?php endif; ?>
+        </div>
+
+        <div class="form-field">
+            <label for="price">Prix (Ar) <span aria-hidden="true">*</span></label>
+            <input id="price" name="price" type="number" required min="0" step="0.01" value="<?= htmlspecialchars((string) $product['price'], ENT_QUOTES, 'UTF-8') ?>" aria-describedby="price_error">
+            <?php if (!empty($errors['price'])): ?>
+                <small id="price_error" class="field-error"><?= htmlspecialchars($errors['price'], ENT_QUOTES, 'UTF-8') ?></small>
+            <?php endif; ?>
+        </div>
+
+        <div class="form-field">
+            <label for="stock_quantity">Stock <span aria-hidden="true">*</span></label>
+            <input id="stock_quantity" name="stock_quantity" type="number" required min="0" step="1" value="<?= htmlspecialchars((string) $product['stock_quantity'], ENT_QUOTES, 'UTF-8') ?>" aria-describedby="stock_quantity_error">
+            <?php if (!empty($errors['stock_quantity'])): ?>
+                <small id="stock_quantity_error" class="field-error"><?= htmlspecialchars($errors['stock_quantity'], ENT_QUOTES, 'UTF-8') ?></small>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button class="button" type="submit"><?= $product['id'] === null ? 'Créer le produit' : 'Enregistrer' ?></button>
+        <a class="button button-secondary" href="<?= $product['id'] === null ? '/products' : '/products/' . (int) $product['id'] ?>">Annuler</a>
+    </div>
+</form>
