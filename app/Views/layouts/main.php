@@ -1,3 +1,13 @@
+<?php
+$currentPath = parse_url($_SERVER["REQUEST_URI"] ?? "/", PHP_URL_PATH) ?: "/";
+// Repère la section affichée : "page" sur la page exacte, "true" dans ses sous-pages.
+$navCurrent = static function (string $href) use ($currentPath): string {
+    if ($currentPath === $href) {
+        return " aria-current=\"page\"";
+    }
+    return $href !== "/" && str_starts_with($currentPath, $href . "/") ? " aria-current=\"true\"" : "";
+};
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -15,14 +25,14 @@
         <div class="container nav">
             <a class="brand" href="/">PICK<span>-N-</span>GO</a>
             <nav aria-label="Navigation principale">
-                <a href="/">Accueil</a>
-                <a href="/products">Produits</a>
+                <a href="/"<?= $navCurrent("/") ?>>Accueil</a>
+                <a href="/products"<?= $navCurrent("/products") ?>>Produits</a>
                 <?php if (\App\Core\Auth::check()): ?>
-                    <a href="/orders">Commandes</a>
-                    <a href="/customers">Clients</a>
-                    <a href="/profile">Mon profil</a>
+                    <a href="/orders"<?= $navCurrent("/orders") ?>>Commandes</a>
+                    <a href="/customers"<?= $navCurrent("/customers") ?>>Clients</a>
+                    <a href="/profile"<?= $navCurrent("/profile") ?>>Mon profil</a>
                     <?php if (\App\Core\Auth::hasRole(\App\Core\Auth::ROLE_MANAGER, \App\Core\Auth::ROLE_ADMIN)): ?>
-                        <a href="/dashboard">Tableau de bord</a>
+                        <a href="/dashboard"<?= $navCurrent("/dashboard") ?>>Tableau de bord</a>
                     <?php endif; ?>
                     <span class="nav-user"><?= htmlspecialchars(\App\Core\Auth::user()['email'], ENT_QUOTES, 'UTF-8') ?></span>
                     <form class="nav-logout" method="post" action="/logout">
@@ -30,8 +40,8 @@
                         <button type="submit" class="link-button">Déconnexion</button>
                     </form>
                 <?php else: ?>
-                    <a href="/login">Connexion</a>
-                    <a href="/register">Créer un compte</a>
+                    <a href="/login"<?= $navCurrent("/login") ?>>Connexion</a>
+                    <a href="/register"<?= $navCurrent("/register") ?>>Créer un compte</a>
                 <?php endif; ?>
             </nav>
         </div>

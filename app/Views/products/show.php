@@ -8,6 +8,7 @@
 
 <?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
 
+<div class="product-detail<?= empty($product['image']) ? ' product-detail-no-image' : '' ?>">
 <?php if (!empty($product['image'])): ?>
     <img class="product-image product-image-large" src="<?= htmlspecialchars($product['image'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>">
 <?php endif; ?>
@@ -22,6 +23,7 @@
         <dd><?= nl2br(htmlspecialchars($product['description'] ?? 'Non renseignée', ENT_QUOTES, 'UTF-8')) ?></dd>
     </div>
 </dl>
+</div>
 
 <div class="form-actions">
     <?php if (!empty($canWrite)): ?>

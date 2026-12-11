@@ -1,6 +1,6 @@
 <section class="page-heading order-heading">
     <div>
-        <p class="eyebrow">VENTES</p>
+        <p class="eyebrow">Ventes</p>
         <h1>Commandes</h1>
         <p><?= !empty($canManage) ? 'Toutes les commandes.' : 'Vos commandes.' ?></p>
     </div>
@@ -20,7 +20,7 @@
             <select id="status" name="status">
                 <option value="">Tous les statuts</option>
                 <?php foreach (\App\Models\Order::STATUSES as $status): ?>
-                    <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?></option>
+                    <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= htmlspecialchars(\App\Models\Order::STATUS_LABELS[$status] ?? $status, ENT_QUOTES, 'UTF-8') ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -91,8 +91,9 @@
                     <tr>
                         <td><?= htmlspecialchars($order['order_number'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($order['first_name'] . ' ' . $order['last_name'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><span class="status status-<?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                        <td><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</td>
+                        <td><span class="status status-<?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(\App\Models\Order::STATUS_LABELS[$order['status']] ?? $order['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                        <td class="cell-number"><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</td>
+                        <td class="cell-date"><?= htmlspecialchars((new DateTimeImmutable($order['created_at']))->format('d/m/Y H:i'), ENT_QUOTES, 'UTF-8') ?></td>
                         <td class="table-actions">
                             <a href="/orders/<?= (int) $order['id'] ?>">Voir</a>
                             <?php if ($order['status'] === 'draft'): ?>

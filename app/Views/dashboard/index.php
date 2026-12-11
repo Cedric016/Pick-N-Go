@@ -16,7 +16,7 @@ $barWidth = $slot * 0.7;
 
 <section class="page-heading order-heading">
     <div>
-        <p class="eyebrow">PILOTAGE</p>
+        <p class="eyebrow">Pilotage</p>
         <h1>Tableau de bord</h1>
         <p>Chiffres calculés à partir des commandes, du <?= $esc($period['from']) ?> au <?= $esc($period['to']) ?>.</p>
     </div>

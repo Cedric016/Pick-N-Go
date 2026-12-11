@@ -4,7 +4,7 @@ $breadcrumbs = [['Clients', '/customers'], [$customer['first_name'] . ' ' . $cus
 ?>
 
 <section class="page-heading">
-    <p class="eyebrow">CONFIRMATION</p>
+    <p class="eyebrow">Confirmation</p>
     <h1>Supprimer ce client ?</h1>
 </section>
 

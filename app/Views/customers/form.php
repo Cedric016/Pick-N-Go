@@ -6,7 +6,7 @@ $breadcrumbs = $customer['id'] === null
 ?>
 
 <section class="page-heading">
-    <p class="eyebrow">ADMINISTRATION</p>
+    <p class="eyebrow">Administration</p>
     <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
 </section>
 

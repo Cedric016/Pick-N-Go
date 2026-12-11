@@ -6,7 +6,7 @@ $breadcrumbs = $order['id'] === null
 ?>
 
 <section class="page-heading">
-    <p class="eyebrow">COMMANDE</p>
+    <p class="eyebrow">Commande</p>
     <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
 </section>
 

@@ -1,7 +1,7 @@
 <?php use App\Core\Csrf; ?>
 
 <section class="page-heading">
-    <p class="eyebrow">ACCÈS</p>
+    <p class="eyebrow">Accès</p>
     <h1>Créer un compte</h1>
     <p>Le compte créé a le rôle « utilisateur ». Un administrateur peut ensuite modifier ce rôle.</p>
 </section>

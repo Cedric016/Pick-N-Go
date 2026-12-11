@@ -1,6 +1,6 @@
 <?php $breadcrumbs = [['Clients', '/customers'], [$customer['first_name'] . ' ' . $customer['last_name'], null]]; ?>
 <section class="page-heading">
-    <p class="eyebrow">ADMINISTRATION</p>
+    <p class="eyebrow">Administration</p>
     <h1><?= htmlspecialchars($customer['first_name'] . ' ' . $customer['last_name'], ENT_QUOTES, 'UTF-8') ?></h1>
 </section>
 

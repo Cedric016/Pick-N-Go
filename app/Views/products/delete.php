@@ -4,7 +4,7 @@ $breadcrumbs = [['Catalogue', '/products'], [$product['name'], '/products/' . (i
 ?>
 
 <section class="page-heading">
-    <p class="eyebrow">CONFIRMATION</p>
+    <p class="eyebrow">Confirmation</p>
     <h1>Supprimer ce produit ?</h1>
 </section>
 
