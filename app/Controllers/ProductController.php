@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\FormState;
 use App\Core\View;
 use App\Models\Category;
 use App\Models\Product;
@@ -46,11 +47,12 @@ final class ProductController
     public function create(): void
     {
         Auth::requireRole(...self::WRITERS);
+        $state = FormState::pull('product');
         View::render('products/form', [
             'title' => 'Ajouter un produit',
-            'product' => $this->emptyProduct(),
+            'product' => array_merge($this->emptyProduct(), $state['values']),
             'categories' => Category::all(),
-            'errors' => [],
+            'errors' => $state['errors'],
             'action' => '/products',
             'method' => 'POST',
             'flash' => $this->consumeFlash(),
@@ -67,16 +69,7 @@ final class ProductController
 
         $data = $this->collectAndValidate();
         if ($data['errors'] !== []) {
-            View::render('products/form', [
-                'title' => 'Ajouter un produit',
-                'product' => array_merge($this->emptyProduct(), $data['values']),
-                'categories' => Category::all(),
-                'errors' => $data['errors'],
-                'action' => '/products',
-                'method' => 'POST',
-                'flash' => null,
-            ]);
-            return;
+            FormState::redirect('product', '/products/create', $data['values'], $data['errors']);
         }
 
         $id = Product::create($data['values']);
@@ -87,12 +80,13 @@ final class ProductController
     {
         Auth::requireRole(...self::WRITERS);
         $product = $this->findProduct($id);
+        $state = FormState::pull('product');
 
         View::render('products/form', [
             'title' => 'Modifier un produit',
-            'product' => $product,
+            'product' => array_merge($product, $state['values']),
             'categories' => Category::all(),
-            'errors' => [],
+            'errors' => $state['errors'],
             'action' => '/products/' . $product['id'],
             'method' => 'POST',
             'flash' => $this->consumeFlash(),
@@ -110,16 +104,7 @@ final class ProductController
 
         $data = $this->collectAndValidate((int) $product['id']);
         if ($data['errors'] !== []) {
-            View::render('products/form', [
-                'title' => 'Modifier un produit',
-                'product' => array_merge($product, $data['values']),
-                'categories' => Category::all(),
-                'errors' => $data['errors'],
-                'action' => '/products/' . $product['id'],
-                'method' => 'POST',
-                'flash' => null,
-            ]);
-            return;
+            FormState::redirect('product', '/products/' . $product['id'] . '/edit', $data['values'], $data['errors']);
         }
 
         Product::update((int) $product['id'], $data['values']);
@@ -257,23 +242,35 @@ final class ProductController
 
     private function redirectWithFlash(string $url, string $message): never
     {
-        $_SESSION['flash'] = $message;
+        $_SESSION['flash'] = ['type' => 'success', 'message' => $message];
         header('Location: ' . $url);
         exit;
     }
 
     private function redirectWithError(string $url, string $message): never
     {
-        $_SESSION['flash'] = $message;
+        $_SESSION['flash'] = ['type' => 'error', 'message' => $message];
         header('Location: ' . $url);
         exit;
     }
 
-    private function consumeFlash(): ?string
+    private function consumeFlash(): ?array
     {
         $flash = $_SESSION['flash'] ?? null;
         unset($_SESSION['flash']);
 
-        return is_string($flash) && $flash !== '' ? $flash : null;
+        if (is_string($flash) && $flash !== '') {
+            return ['type' => 'success', 'message' => $flash];
+        }
+
+        if (
+            is_array($flash)
+            && in_array($flash['type'] ?? null, ['success', 'error'], true)
+            && is_string($flash['message'] ?? null)
+        ) {
+            return $flash;
+        }
+
+        return null;
     }
 }

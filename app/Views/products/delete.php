@@ -1,16 +1,14 @@
-<?php use App\Core\Csrf; ?>
+<?php
+use App\Core\Csrf;
+$breadcrumbs = [['Catalogue', '/products'], [$product['name'], '/products/' . (int) $product['id']], ['Supprimer', null]];
+?>
 
 <section class="page-heading">
     <p class="eyebrow">CONFIRMATION</p>
     <h1>Supprimer ce produit ?</h1>
 </section>
 
-<?php if (!empty($flash)): ?>
-    <div class="notice error-notice" role="alert">
-        <strong>Erreur :</strong>
-        <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
+<?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
 
 <div class="confirm-card">
     <p>

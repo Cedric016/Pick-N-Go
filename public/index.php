@@ -24,10 +24,13 @@ try {
     require APP_PATH . '/Routes.php';
     Flight::start();
 } catch (Throwable $exception) {
+    // Le détail technique (message SQL, chemin de fichier) reste dans le journal du serveur,
+    // il n'est jamais affiché à l'utilisateur.
+    error_log((string) $exception);
     http_response_code(500);
-    echo '<h1>Une erreur est survenue</h1>';
-
-    if (($config['debug'] ?? false) === true) {
-        echo '<pre>' . htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8') . '</pre>';
-    }
+    echo '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Erreur | PICK-N-GO</title>'
+        . '<link rel="stylesheet" href="/assets/css/style.css"></head><body><main class="container page">'
+        . '<section class="empty-state"><h1>Une erreur est survenue</h1>'
+        . '<p>Votre demande n’a pas pu aboutir. Revenez à la page précédente ou réessayez dans un moment.</p>'
+        . '<p><a class="button" href="/">Retour à l’accueil</a></p></section></main></body></html>';
 }

@@ -6,14 +6,11 @@
     <p>Connectez-vous pour gérer les clients et les commandes.</p>
 </section>
 
-<?php if (!empty($flash)): ?>
-    <div class="notice success-notice" role="status">
-        <?= htmlspecialchars((string) $flash, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
+<?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
 
 <?php if (!empty($error)): ?>
     <div class="notice error-notice" role="alert">
+        <strong>Erreur :</strong>
         <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
     </div>
 <?php endif; ?>

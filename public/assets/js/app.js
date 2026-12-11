@@ -1,11 +1,26 @@
+// Double envoi et retour visuel : le bouton est désactivé et affiche « Envoi en cours… ».
 document.addEventListener('submit', (event) => {
     const form = event.target;
     if (form instanceof HTMLFormElement) {
         const submitButton = form.querySelector('[type="submit"]');
         if (submitButton instanceof HTMLButtonElement) {
+            submitButton.dataset.label = submitButton.textContent;
+            submitButton.textContent = 'Envoi en cours…';
+            submitButton.setAttribute('aria-busy', 'true');
             submitButton.disabled = true;
         }
     }
+});
+
+// Bouton « retour » : la page peut revenir depuis le cache du navigateur avec le bouton encore bloqué.
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('button[type="submit"][aria-busy="true"]').forEach((button) => {
+        if (button.dataset.label) {
+            button.textContent = button.dataset.label;
+        }
+        button.removeAttribute('aria-busy');
+        button.disabled = false;
+    });
 });
 
 const orderLineList = document.querySelector('.order-line-list');

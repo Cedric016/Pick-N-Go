@@ -1,3 +1,4 @@
+<?php $breadcrumbs = [['Commandes', '/orders'], [$order['order_number'], null]]; ?>
 <section class="page-heading order-heading">
     <div>
         <p class="eyebrow">COMMANDE</p>
@@ -6,11 +7,7 @@
     </div>
 </section>
 
-<?php if (!empty($flash)): ?>
-    <div class="notice success-notice" role="status">
-        <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
+<?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
 
 <dl class="detail-card">
     <div><dt>Statut</dt><dd><?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?></dd></div>

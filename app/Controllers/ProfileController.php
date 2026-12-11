@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\FormState;
 use App\Core\View;
 use App\Models\User;
 use RuntimeException;
@@ -23,7 +24,16 @@ final class ProfileController
         Auth::requireRole(...self::MEMBERS);
         $user = $this->currentUser();
 
-        $this->render($user, $this->profileValues($user), [], [], $this->consumeFlash());
+        $profileState = FormState::pull('profile');
+        $passwordState = FormState::pull('password');
+
+        $this->render(
+            $user,
+            $profileState['values'] !== [] ? $profileState['values'] : $this->profileValues($user),
+            $profileState['errors'],
+            $passwordState['errors'],
+            $this->consumeFlash()
+        );
     }
 
     public function update(): void
@@ -61,8 +71,7 @@ final class ProfileController
         }
 
         if ($errors !== []) {
-            $this->render($user, $values, $errors, [], null);
-            return;
+            FormState::redirect('profile', '/profile', $values, $errors);
         }
 
         User::updateProfile(
@@ -107,8 +116,7 @@ final class ProfileController
         }
 
         if ($errors !== []) {
-            $this->render($user, $this->profileValues($user), [], $errors, null);
-            return;
+            FormState::redirect('password', '/profile', [], $errors);
         }
 
         User::updatePassword((int) $user['id'], password_hash($new, PASSWORD_DEFAULT));

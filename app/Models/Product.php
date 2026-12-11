@@ -21,6 +21,7 @@ final class Product
                 p.description,
                 p.price,
                 p.stock_quantity,
+                p.image,
                 c.name AS category_name
             FROM products p
             INNER JOIN categories c ON c.id = p.category_id
@@ -42,6 +43,7 @@ final class Product
                 p.description,
                 p.price,
                 p.stock_quantity,
+                p.image,
                 p.created_at,
                 p.updated_at,
                 c.name AS category_name

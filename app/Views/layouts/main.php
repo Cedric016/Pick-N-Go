@@ -35,6 +35,9 @@
     </header>
 
     <main class="container page">
+        <?php if (!empty($breadcrumbs)): ?>
+            <?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'breadcrumb.php'; ?>
+        <?php endif; ?>
         <?= $content ?>
     </main>
 

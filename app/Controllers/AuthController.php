@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\FormState;
 use App\Core\View;
 use App\Models\User;
 
@@ -17,14 +18,17 @@ final class AuthController
 
     public function showLogin(): void
     {
-        $this->renderLogin(['email' => ''], null);
+        $state = FormState::pull('login');
+        $this->renderLogin(
+            ['email' => (string) ($state['values']['email'] ?? '')],
+            $state['errors']['form'] ?? null
+        );
     }
 
     public function login(): void
     {
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
-            $this->renderLogin(['email' => ''], 'Jeton de sécurité invalide. Veuillez réessayer.');
-            return;
+            FormState::redirect('login', '/login', ['email' => ''], ['form' => 'Jeton de sécurité invalide. Veuillez réessayer.']);
         }
 
         $email = trim((string) ($_POST['email'] ?? ''));
@@ -38,8 +42,7 @@ final class AuthController
 
         if (!$valid) {
             // Message volontairement générique : on ne révèle pas si l'e-mail existe.
-            $this->renderLogin(['email' => $email], 'E-mail ou mot de passe incorrect.');
-            return;
+            FormState::redirect('login', '/login', ['email' => $email], ['form' => 'E-mail ou mot de passe incorrect.']);
         }
 
         Auth::login($user);
@@ -50,14 +53,17 @@ final class AuthController
 
     public function showRegister(): void
     {
-        $this->renderRegister(['email' => ''], []);
+        $state = FormState::pull('register');
+        $this->renderRegister(
+            ['email' => (string) ($state['values']['email'] ?? '')],
+            $state['errors']
+        );
     }
 
     public function register(): void
     {
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
-            $this->renderRegister(['email' => ''], ['form' => 'Jeton de sécurité invalide. Veuillez réessayer.']);
-            return;
+            FormState::redirect('register', '/register', ['email' => ''], ['form' => 'Jeton de sécurité invalide. Veuillez réessayer.']);
         }
 
         $email = trim((string) ($_POST['email'] ?? ''));
@@ -84,8 +90,7 @@ final class AuthController
         }
 
         if ($errors !== []) {
-            $this->renderRegister(['email' => $email], $errors);
-            return;
+            FormState::redirect('register', '/register', ['email' => $email], $errors);
         }
 
         // Inscription publique : le rôle est toujours « utilisateur ». Le formulaire ne peut pas le choisir.
