@@ -15,6 +15,8 @@ final class CustomerController
     private const WRITERS = [Auth::ROLE_USER, Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
     /** Supprimer un client (suppression logique). */
     private const DELETERS = [Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
+    /** Supprimer définitivement un client (administrateur uniquement). */
+    private const PURGERS = [Auth::ROLE_ADMIN];
 
     public function index(): void
     {
@@ -136,6 +138,8 @@ final class CustomerController
         View::render('customers/delete', [
             'title' => 'Supprimer un client',
             'customer' => $customer,
+            'canPurge' => Auth::hasRole(...self::PURGERS),
+            'hasOrders' => Customer::hasOrders((int) $customer['id']),
             'flash' => $this->consumeFlash(),
         ]);
     }
@@ -151,6 +155,24 @@ final class CustomerController
 
         Customer::softDelete((int) $customer['id']);
         $this->redirectWithFlash('/customers', 'Le client a été supprimé.');
+    }
+
+    public function purge(string $id): void
+    {
+        Auth::requireRole(...self::PURGERS);
+        $customer = $this->findCustomer($id);
+        $customerPath = '/customers/' . $customer['id'] . '/delete';
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            $this->redirectWithError($customerPath, 'Jeton de sécurité invalide. Veuillez réessayer.');
+        }
+
+        if (Customer::hasOrders((int) $customer['id'])) {
+            $this->redirectWithError($customerPath, 'Ce client a des commandes : suppression définitive impossible. Utilisez la suppression logique.');
+        }
+
+        Customer::purge((int) $customer['id']);
+        $this->redirectWithFlash('/customers', 'Le client a été supprimé définitivement.');
     }
 
     private function findCustomer(string $id): array

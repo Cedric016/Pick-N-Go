@@ -146,4 +146,26 @@ final class Customer
 
         return $statement->execute(['id' => $id]);
     }
+
+    /** Indique si le client a au moins une commande (toutes dates et statuts confondus). */
+    public static function hasOrders(int $id): bool
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT COUNT(*) FROM orders WHERE customer_id = :id'
+        );
+        $statement->execute(['id' => $id]);
+
+        return (int) $statement->fetchColumn() > 0;
+    }
+
+    /**
+     * Suppression définitive. La clé étrangère orders.customer_id (ON DELETE RESTRICT)
+     * refuse la suppression d'un client ayant des commandes : le contrôleur vérifie avant.
+     */
+    public static function purge(int $id): bool
+    {
+        $statement = Database::connection()->prepare('DELETE FROM customers WHERE id = :id');
+
+        return $statement->execute(['id' => $id]);
+    }
 }

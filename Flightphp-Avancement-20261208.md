@@ -40,7 +40,7 @@
 | 2 | Commandes et lignes de commande | Terminé | 2026-12-11 |
 | 3 | Tri, recherche et filtres | Terminé | 2026-12-11 |
 | 4 | Formulaires complets | Terminé | 2026-12-11 |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 5 | Suppression logique et suppression définitive | Terminé | 2026-12-11 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -124,15 +124,17 @@ Depuis la page, le formulaire envoie `q`, `status`, `from`, `to`, `category_id`,
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées (clients, produits ; catégories hors périmètre, voir ci-dessous)
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-La recherche combinée `q=CMD-2026-0003`, statut `draft`, dates du 2026-12-11, catégorie 6 et tri total croissant a retourné la commande attendue. Le tri par total croissant a placé la commande 49000 Ar avant celle de 135000 Ar. Une recherche `NOTFOUND-STEP3` a affiché l'état « Aucune commande ne correspond aux filtres ». Les paramètres ont été conservés dans les liens de tri et les champs du formulaire.
+Suppression logique (clients et produits) : `deleted_at` est renseigné, la ligne reste en base, et les listes, recherches et fiches l'ignorent. Les commandes d'un client supprimé restent consultables, car l'historique doit être conservé ; les lignes de commande gardent le nom d'un produit supprimé. Suppression définitive (administrateur uniquement) : refusée si le client a au moins une commande ou si le produit figure dans une commande. Le contrôleur vérifie avant d'agir et affiche un message ; les clés étrangères `ON DELETE RESTRICT` de la base protègent aussi ces données. Les commandes ne sont jamais supprimées : elles passent au statut `cancelled`. Les catégories ont un champ `deleted_at` mais aucun écran de gestion : elles sont hors périmètre de cette étape.
+
+**Tests réalisés (sur une copie de la base) :** suppression logique d'un client et d'un produit ; purge refusée pour un client et un produit ayant des commandes ; purge réussie pour un élément sans commande ; refus pour le gestionnaire et pour l'utilisateur ; refus sans jeton CSRF ; commandes d'un client supprimé toujours accessibles. Tous les contrôles passent.
 
 ---
 
@@ -226,6 +228,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 4 | Claude | Relire les formulaires, repérer les écarts entre contrôles client et serveur, corriger les erreurs 500 de commande | Requêtes HTTP sur une copie de la base : client invalide, produit inexistant, prix à 3 décimales, ligne invalide, commande valide, modification de brouillon | Contrôle d'existence des produits, client invalide sans erreur 500, lignes saisies conservées, erreurs près des champs, prix limité à 2 décimales |
+| 5 | Claude | Ajouter la suppression logique des produits, la suppression définitive réservée à l'administrateur, le blocage des données liées | Tests HTTP sur une copie de la base par rôle (utilisateur, gestionnaire, administrateur), jeton CSRF absent, contrôle des lignes en base | Commandes conservées quand un client est supprimé logiquement, purge bloquée si commandes ou lignes de commande, message d'erreur sur la page de confirmation |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

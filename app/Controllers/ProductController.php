@@ -14,6 +14,10 @@ final class ProductController
 {
     private const READERS = [Auth::ROLE_USER, Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
     private const WRITERS = [Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
+    /** Suppression logique d'un produit. */
+    private const DELETERS = [Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
+    /** Suppression définitive d'un produit (administrateur uniquement). */
+    private const PURGERS = [Auth::ROLE_ADMIN];
 
     public function index(): void
     {
@@ -120,6 +124,52 @@ final class ProductController
 
         Product::update((int) $product['id'], $data['values']);
         $this->redirectWithFlash('/products/' . $product['id'], 'Le produit a été modifié avec succès.');
+    }
+
+    public function confirmDelete(string $id): void
+    {
+        Auth::requireRole(...self::DELETERS);
+        $product = $this->findProduct($id);
+
+        View::render('products/delete', [
+            'title' => 'Supprimer un produit',
+            'product' => $product,
+            'canPurge' => Auth::hasRole(...self::PURGERS),
+            'inOrders' => Product::hasOrderLines((int) $product['id']),
+            'flash' => $this->consumeFlash(),
+        ]);
+    }
+
+    public function destroy(string $id): void
+    {
+        Auth::requireRole(...self::DELETERS);
+        $product = $this->findProduct($id);
+        $deletePath = '/products/' . $product['id'] . '/delete';
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            $this->redirectWithError($deletePath, 'Jeton de sécurité invalide. Veuillez réessayer.');
+        }
+
+        Product::softDelete((int) $product['id']);
+        $this->redirectWithFlash('/products', 'Le produit a été supprimé.');
+    }
+
+    public function purge(string $id): void
+    {
+        Auth::requireRole(...self::PURGERS);
+        $product = $this->findProduct($id);
+        $deletePath = '/products/' . $product['id'] . '/delete';
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            $this->redirectWithError($deletePath, 'Jeton de sécurité invalide. Veuillez réessayer.');
+        }
+
+        if (Product::hasOrderLines((int) $product['id'])) {
+            $this->redirectWithError($deletePath, 'Ce produit figure dans des commandes : suppression définitive impossible. Utilisez la suppression logique.');
+        }
+
+        Product::purge((int) $product['id']);
+        $this->redirectWithFlash('/products', 'Le produit a été supprimé définitivement.');
     }
 
     private function findProduct(string $id): array

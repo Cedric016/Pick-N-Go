@@ -119,4 +119,37 @@ final class Product
             'stock_quantity' => $data['stock_quantity'],
         ]);
     }
+
+    public static function softDelete(int $id): bool
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE products
+             SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id AND deleted_at IS NULL'
+        );
+
+        return $statement->execute(['id' => $id]);
+    }
+
+    /** Indique si le produit figure dans au moins une commande. */
+    public static function hasOrderLines(int $id): bool
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT COUNT(*) FROM order_lines WHERE product_id = :id'
+        );
+        $statement->execute(['id' => $id]);
+
+        return (int) $statement->fetchColumn() > 0;
+    }
+
+    /**
+     * Suppression définitive. La clé étrangère order_lines.product_id (ON DELETE RESTRICT)
+     * refuse la suppression d'un produit présent dans une commande : le contrôleur vérifie avant.
+     */
+    public static function purge(int $id): bool
+    {
+        $statement = Database::connection()->prepare('DELETE FROM products WHERE id = :id');
+
+        return $statement->execute(['id' => $id]);
+    }
 }

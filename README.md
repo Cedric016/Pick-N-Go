@@ -87,6 +87,7 @@ PICK-N-GO/
 - `/products/create` : création d'un produit (gestionnaire ou administrateur)
 - `/products/{id}` : détail d'un produit (connexion requise)
 - `/products/{id}/edit` : modification d'un produit (gestionnaire ou administrateur)
+- `/products/{id}/delete` : confirmation puis suppression logique d'un produit (gestionnaire ou administrateur) ; suppression définitive réservée à l'administrateur, bloquée si le produit figure dans une commande
 - `/orders` : liste des commandes (utilisateur connecté ; ses propres commandes pour un utilisateur)
 - `/orders/create` : création d'une commande avec plusieurs lignes
 - `/orders/{id}` : détail d'une commande et de ses lignes
@@ -99,7 +100,7 @@ PICK-N-GO/
 - `/customers/create` : formulaire de création d'un client (connexion requise)
 - `/customers/{id}` : détail d'un client (connexion requise)
 - `/customers/{id}/edit` : modification d'un client (connexion requise)
-- `/customers/{id}/delete` : confirmation puis suppression logique d'un client (gestionnaire ou administrateur)
+- `/customers/{id}/delete` : confirmation puis suppression logique d'un client (gestionnaire ou administrateur) ; suppression définitive réservée à l'administrateur, bloquée si le client a des commandes
 - `/health` : vérification simple de l'application
 
 ## 5. Base de données

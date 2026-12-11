@@ -16,6 +16,9 @@ Flight::route('POST /products', [new ProductController(), 'store']);
 Flight::route('GET /products/@id', [new ProductController(), 'show']);
 Flight::route('GET /products/@id/edit', [new ProductController(), 'edit']);
 Flight::route('POST /products/@id', [new ProductController(), 'update']);
+Flight::route('GET /products/@id/delete', [new ProductController(), 'confirmDelete']);
+Flight::route('POST /products/@id/delete', [new ProductController(), 'destroy']);
+Flight::route('POST /products/@id/purge', [new ProductController(), 'purge']);
 Flight::route('GET /orders', [new OrderController(), 'index']);
 Flight::route('GET /orders/create', [new OrderController(), 'create']);
 Flight::route('POST /orders', [new OrderController(), 'store']);
@@ -31,6 +34,7 @@ Flight::route('GET /customers/@id/edit', [new CustomerController(), 'edit']);
 Flight::route('POST /customers/@id', [new CustomerController(), 'update']);
 Flight::route('GET /customers/@id/delete', [new CustomerController(), 'confirmDelete']);
 Flight::route('POST /customers/@id/delete', [new CustomerController(), 'destroy']);
+Flight::route('POST /customers/@id/purge', [new CustomerController(), 'purge']);
 
 Flight::route('GET /login', [new AuthController(), 'showLogin']);
 Flight::route('POST /login', [new AuthController(), 'login']);

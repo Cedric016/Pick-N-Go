@@ -24,12 +24,14 @@ final class Order
 
     public static function search(array $filters, ?int $customerId = null): array
     {
+        // Les commandes restent visibles même si le client a été supprimé logiquement
+        // (historique conservé) : pas de filtre sur c.deleted_at ici.
         $sql = '
             SELECT o.id, o.order_number, o.status, o.total_amount, o.created_at,
                    c.first_name, c.last_name
             FROM orders o
             INNER JOIN customers c ON c.id = o.customer_id
-            WHERE c.deleted_at IS NULL';
+            WHERE 1 = 1';
         $parameters = [];
 
         $search = trim((string) ($filters['q'] ?? ''));
@@ -104,7 +106,7 @@ final class Order
                     c.first_name, c.last_name, c.email
              FROM orders o
              INNER JOIN customers c ON c.id = o.customer_id
-             WHERE o.id = :id AND c.deleted_at IS NULL'
+             WHERE o.id = :id'
         );
         $statement->execute(['id' => $id]);
         $order = $statement->fetch();

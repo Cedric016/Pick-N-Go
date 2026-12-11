@@ -25,6 +25,7 @@
 <div class="form-actions">
     <?php if (!empty($canWrite)): ?>
         <a class="button" href="/products/<?= (int) $product['id'] ?>/edit">Modifier</a>
+        <a class="button button-danger" href="/products/<?= (int) $product['id'] ?>/delete">Supprimer</a>
     <?php endif; ?>
     <a class="button button-secondary" href="/products">Retour au catalogue</a>
 </div>
