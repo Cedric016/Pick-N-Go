@@ -7,14 +7,14 @@
 ## Identité du binôme
 
 | Champ | Valeur |
-|---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+|---|---| 
+| Membre 1 (user git) | Cedric016 |
+| ETU 1 (numéro étudiant du membre 1) | 4208 |
+| Membre 2 (user git) | HFLandry |
+| ETU 2 (numéro étudiant du membre 2) | 4209 |
+| Contexte choisi (gargote, papeterie, autre) | Application pack de produit |
+| Nom du projet | PICK N GO |
+| Adresse du dépôt Git | https://github.com/Cedric016/Pick-N-Go.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
