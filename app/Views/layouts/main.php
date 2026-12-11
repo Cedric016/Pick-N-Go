@@ -17,6 +17,9 @@
                 <?php if (\App\Core\Auth::check()): ?>
                     <a href="/orders">Commandes</a>
                     <a href="/customers">Clients</a>
+                    <?php if (\App\Core\Auth::hasRole(\App\Core\Auth::ROLE_MANAGER, \App\Core\Auth::ROLE_ADMIN)): ?>
+                        <a href="/dashboard">Tableau de bord</a>
+                    <?php endif; ?>
                     <span class="nav-user"><?= htmlspecialchars(\App\Core\Auth::user()['email'], ENT_QUOTES, 'UTF-8') ?></span>
                     <form class="nav-logout" method="post" action="/logout">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">

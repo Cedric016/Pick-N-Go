@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\CustomerController;
+use App\Controllers\DashboardController;
 use App\Controllers\HomeController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
@@ -35,6 +36,8 @@ Flight::route('POST /customers/@id', [new CustomerController(), 'update']);
 Flight::route('GET /customers/@id/delete', [new CustomerController(), 'confirmDelete']);
 Flight::route('POST /customers/@id/delete', [new CustomerController(), 'destroy']);
 Flight::route('POST /customers/@id/purge', [new CustomerController(), 'purge']);
+
+Flight::route('GET /dashboard', [new DashboardController(), 'index']);
 
 Flight::route('GET /login', [new AuthController(), 'showLogin']);
 Flight::route('POST /login', [new AuthController(), 'login']);

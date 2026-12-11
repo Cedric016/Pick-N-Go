@@ -41,7 +41,7 @@
 | 3 | Tri, recherche et filtres | Terminé | 2026-12-11 |
 | 4 | Formulaires complets | Terminé | 2026-12-11 |
 | 5 | Suppression logique et suppression définitive | Terminé | 2026-12-11 |
-| 6 | Tableau de bord | À faire | … |
+| 6 | Tableau de bord | Terminé | 2026-12-11 |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -142,19 +142,28 @@ Suppression logique (clients et produits) : `deleted_at` est renseigné, la lign
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 2026-12-11 | les deux |
+| Chiffre d'affaires | [x] | 2026-12-11 | les deux |
+| Commandes en attente | [x] | 2026-12-11 | les deux |
+| Choix de la période | [x] | 2026-12-11 | les deux |
+| Graphique d'évolution adapté à la donnée | [x] | 2026-12-11 | les deux |
+| Totaux identiques à ceux des listes | [x] | 2026-12-11 | les deux |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Graphique en barres, une barre par jour. Le chiffre d'affaires est un total par jour, donc une valeur discrète : les barres montrent clairement un jour sans vente (barre vide), alors qu'une courbe suggérerait une évolution continue entre deux jours. Les valeurs sont aussi listées dans un tableau repliable sous le graphique.
+
+**Définitions retenues :** chiffre d'affaires = commandes validées ou livrées (brouillons et annulées exclus) ; commandes en attente = commandes validées non encore livrées (état actuel, hors période) ; commandes du jour = toutes les commandes créées le jour même. Les requêtes suivent les mêmes règles que la liste des commandes (clients supprimés exclus, date de création comparée par jour). Accès réservé au gestionnaire et à l'administrateur.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT date(o.created_at) AS day, SUM(o.total_amount) AS amount
+FROM orders o
+INNER JOIN customers c ON c.id = o.customer_id
+WHERE c.deleted_at IS NULL
+  AND o.status IN ('validated', 'delivered')
+  AND date(o.created_at) BETWEEN date(:from) AND date(:to)
+GROUP BY date(o.created_at)
+ORDER BY day ASC;
 ```
 
 ---
@@ -228,6 +237,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 4 | Claude | Relire les formulaires, repérer les écarts entre contrôles client et serveur, corriger les erreurs 500 de commande | Requêtes HTTP sur une copie de la base : client invalide, produit inexistant, prix à 3 décimales, ligne invalide, commande valide, modification de brouillon | Contrôle d'existence des produits, client invalide sans erreur 500, lignes saisies conservées, erreurs près des champs, prix limité à 2 décimales |
+| 6 | Claude Code | Ajouter le tableau de bord : commandes du jour, chiffre d'affaires, commandes en attente, choix de la période et graphique | Requêtes HTTP (accès par rôle, périodes invalides, rendu) ; chiffres comparés à la base de test (450 000 Ar = 135 000 + 315 000, 1 commande du jour, 2 en attente) | Définitions retenues (brouillons et annulées exclus du chiffre d'affaires), périodes rapides, tableau repliable sous le graphique |
 | 5 | Claude | Ajouter la suppression logique des produits, la suppression définitive réservée à l'administrateur, le blocage des données liées | Tests HTTP sur une copie de la base par rôle (utilisateur, gestionnaire, administrateur), jeton CSRF absent, contrôle des lignes en base | Commandes conservées quand un client est supprimé logiquement, purge bloquée si commandes ou lignes de commande, message d'erreur sur la page de confirmation |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
