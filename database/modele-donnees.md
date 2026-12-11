@@ -58,7 +58,7 @@ erDiagram
         INTEGER id PK
         INTEGER customer_id FK
         TEXT order_number UK
-        TEXT status "en_attente, confirmee, preparee, livree, annulee"
+        TEXT status "draft, validated, delivered, cancelled"
         REAL total_amount "supérieur ou égal à 0"
         TEXT created_at
         TEXT updated_at
@@ -84,3 +84,7 @@ erDiagram
 | `order_lines.product_id` → `products` | `RESTRICT` : un produit présent dans une commande ne peut pas être supprimé |
 
 Autres contraintes : `products` a l'unicité `(category_id, name)`. Les index sont sur `products.category_id`, `orders.customer_id` et `order_lines.order_id`.
+
+## Commandes et prix unitaire
+
+Une commande contient une ou plusieurs lignes dans `order_lines`. Chaque ligne copie le prix actuel du produit dans `unit_price` au moment de la création ou de la modification de la commande. Le total est recalculé depuis `unit_price * quantity` puis enregistré dans `orders.total_amount`. Les statuts sont `draft`, `validated`, `delivered` et `cancelled` ; une commande `draft` peut être validée ou annulée, une commande `validated` peut être livrée ou annulée.

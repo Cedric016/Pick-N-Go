@@ -31,6 +31,7 @@ final class Auth
         session_regenerate_id(true);
         $_SESSION['user'] = [
             'id' => (int) $user['id'],
+            'customer_id' => $user['customer_id'] !== null ? (int) $user['customer_id'] : null,
             'email' => $user['email'],
             'role' => $user['role'],
         ];
@@ -77,6 +78,9 @@ final class Auth
 
         // Mise à jour du rôle en session si l'administrateur l'a changé.
         $_SESSION['user']['role'] = $current['role'];
+        $_SESSION['user']['customer_id'] = $current['customer_id'] !== null
+            ? (int) $current['customer_id']
+            : null;
 
         if (!in_array($current['role'], $roles, true)) {
             http_response_code(403);

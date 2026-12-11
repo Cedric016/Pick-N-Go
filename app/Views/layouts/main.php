@@ -15,6 +15,7 @@
                 <a href="/">Accueil</a>
                 <a href="/products">Produits</a>
                 <?php if (\App\Core\Auth::check()): ?>
+                    <a href="/orders">Commandes</a>
                     <a href="/customers">Clients</a>
                     <span class="nav-user"><?= htmlspecialchars(\App\Core\Auth::user()['email'], ENT_QUOTES, 'UTF-8') ?></span>
                     <form class="nav-logout" method="post" action="/logout">

@@ -13,7 +13,7 @@ final class User
     public static function findByEmail(string $email): ?array
     {
         $statement = Database::connection()->prepare(
-            'SELECT id, email, password_hash, role, is_active FROM users WHERE email = :email'
+            'SELECT id, customer_id, email, password_hash, role, is_active FROM users WHERE email = :email'
         );
         $statement->execute(['email' => $email]);
         $user = $statement->fetch();
@@ -25,7 +25,7 @@ final class User
     public static function findActiveById(int $id): ?array
     {
         $statement = Database::connection()->prepare(
-            'SELECT id, email, role FROM users WHERE id = :id AND is_active = 1'
+            'SELECT id, customer_id, email, role FROM users WHERE id = :id AND is_active = 1'
         );
         $statement->execute(['id' => $id]);
         $user = $statement->fetch();

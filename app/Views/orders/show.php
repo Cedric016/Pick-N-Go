@@ -1,0 +1,57 @@
+<section class="page-heading order-heading">
+    <div>
+        <p class="eyebrow">COMMANDE</p>
+        <h1><?= htmlspecialchars($order['order_number'], ENT_QUOTES, 'UTF-8') ?></h1>
+        <p>Client : <?= htmlspecialchars($order['first_name'] . ' ' . $order['last_name'], ENT_QUOTES, 'UTF-8') ?></p>
+    </div>
+</section>
+
+<?php if (!empty($flash)): ?>
+    <div class="notice success-notice" role="status">
+        <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php endif; ?>
+
+<dl class="detail-card">
+    <div><dt>Statut</dt><dd><?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+    <div><dt>Total</dt><dd><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> Ar</dd></div>
+    <div><dt>Créée le</dt><dd><?= htmlspecialchars($order['created_at'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+</dl>
+
+<div class="table-wrapper order-lines">
+    <table class="data-table">
+        <thead>
+            <tr><th>Produit</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th></tr>
+        </thead>
+        <tbody>
+            <?php foreach ($order['lines'] as $line): ?>
+                <tr>
+                    <td><?= htmlspecialchars($line['product_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= number_format((float) $line['unit_price'], 0, ',', ' ') ?> Ar</td>
+                    <td><?= (int) $line['quantity'] ?></td>
+                    <td><?= number_format((float) $line['unit_price'] * (int) $line['quantity'], 0, ',', ' ') ?> Ar</td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+
+<?php if (!empty($canManage)): ?>
+    <form class="form-card status-form" method="post" action="/orders/<?= (int) $order['id'] ?>/status">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+        <label for="status">Changer le statut</label>
+        <select id="status" name="status" required>
+            <?php foreach (\App\Models\Order::STATUSES as $status): ?>
+                <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $status === $order['status'] ? 'selected' : '' ?>><?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button class="button" type="submit">Mettre à jour</button>
+    </form>
+<?php endif; ?>
+
+<div class="form-actions">
+    <?php if ($order['status'] === 'draft'): ?>
+        <a class="button" href="/orders/<?= (int) $order['id'] ?>/edit">Modifier</a>
+    <?php endif; ?>
+    <a class="button button-secondary" href="/orders">Retour aux commandes</a>
+</div>

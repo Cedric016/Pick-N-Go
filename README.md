@@ -87,6 +87,11 @@ PICK-N-GO/
 - `/products/create` : création d'un produit (gestionnaire ou administrateur)
 - `/products/{id}` : détail d'un produit (connexion requise)
 - `/products/{id}/edit` : modification d'un produit (gestionnaire ou administrateur)
+- `/orders` : liste des commandes (utilisateur connecté ; ses propres commandes pour un utilisateur)
+- `/orders/create` : création d'une commande avec plusieurs lignes
+- `/orders/{id}` : détail d'une commande et de ses lignes
+- `/orders/{id}/edit` : modification d'une commande `draft`
+- `/orders/{id}/status` : changement de statut (gestionnaire ou administrateur)
 - `/register` : inscription (compte `utilisateur`)
 - `/login` : connexion ; `/logout` : déconnexion (formulaire POST)
 - `/customers` : liste, recherche et pagination des clients (connexion requise)
@@ -127,7 +132,7 @@ Le script demande l'e-mail puis le mot de passe (8 à 72 caractères). Attention
 - `orders` : commandes
 - `order_lines` : lignes de commande
 
-Les clés étrangères sont activées dans PDO. Authentification (inscription, connexion, déconnexion), droits par rôle et gestion des produits avec leurs catégories sont en place. Les commandes et les autres fonctions du cahier des charges restent à implémenter.
+Les clés étrangères sont activées dans PDO. Authentification (inscription, connexion, déconnexion), droits par rôle, gestion des produits avec leurs catégories et commandes avec lignes sont en place. Les autres fonctions du cahier des charges restent à implémenter.
 
 ## 7. Travail en binôme avec Git
 

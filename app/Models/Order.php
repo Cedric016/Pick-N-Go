@@ -1,0 +1,204 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Database;
+use PDO;
+use RuntimeException;
+
+final class Order
+{
+    public const STATUS_DRAFT = 'draft';
+    public const STATUS_VALIDATED = 'validated';
+    public const STATUS_DELIVERED = 'delivered';
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const STATUSES = [
+        self::STATUS_DRAFT,
+        self::STATUS_VALIDATED,
+        self::STATUS_DELIVERED,
+        self::STATUS_CANCELLED,
+    ];
+
+    public static function all(?int $customerId = null): array
+    {
+        $sql = '
+            SELECT o.id, o.order_number, o.status, o.total_amount, o.created_at,
+                   c.first_name, c.last_name
+            FROM orders o
+            INNER JOIN customers c ON c.id = o.customer_id
+            WHERE c.deleted_at IS NULL';
+        $parameters = [];
+
+        if ($customerId !== null) {
+            $sql .= ' AND o.customer_id = :customer_id';
+            $parameters['customer_id'] = $customerId;
+        }
+
+        $sql .= ' ORDER BY o.created_at DESC, o.id DESC';
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($parameters);
+
+        return $statement->fetchAll();
+    }
+
+    public static function find(int $id): ?array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT o.id, o.customer_id, o.order_number, o.status, o.total_amount,
+                    o.created_at, o.updated_at,
+                    c.first_name, c.last_name, c.email
+             FROM orders o
+             INNER JOIN customers c ON c.id = o.customer_id
+             WHERE o.id = :id AND c.deleted_at IS NULL'
+        );
+        $statement->execute(['id' => $id]);
+        $order = $statement->fetch();
+
+        if ($order === false) {
+            return null;
+        }
+
+        $order['lines'] = self::lines($id);
+
+        return $order;
+    }
+
+    public static function create(int $customerId, array $lines): int
+    {
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+
+        try {
+            $orderNumber = 'CMD-' . date('Ymd-His') . '-' . strtoupper(bin2hex(random_bytes(3)));
+            $statement = $pdo->prepare(
+                'INSERT INTO orders (customer_id, order_number, status, total_amount)
+                 VALUES (:customer_id, :order_number, :status, 0)'
+            );
+            $statement->execute([
+                'customer_id' => $customerId,
+                'order_number' => $orderNumber,
+                'status' => self::STATUS_DRAFT,
+            ]);
+            $orderId = (int) $pdo->lastInsertId();
+
+            self::replaceLines($pdo, $orderId, $lines);
+            $pdo->commit();
+
+            return $orderId;
+        } catch (\Throwable $exception) {
+            $pdo->rollBack();
+            throw $exception;
+        }
+    }
+
+    public static function update(int $id, array $lines): bool
+    {
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+
+        try {
+            $statement = $pdo->prepare(
+                'SELECT id FROM orders WHERE id = :id AND status = :status'
+            );
+            $statement->execute(['id' => $id, 'status' => self::STATUS_DRAFT]);
+
+            if ($statement->fetch() === false) {
+                throw new RuntimeException('Cette commande ne peut plus être modifiée.');
+            }
+
+            self::replaceLines($pdo, $id, $lines);
+            $pdo->commit();
+
+            return true;
+        } catch (\Throwable $exception) {
+            $pdo->rollBack();
+            throw $exception;
+        }
+    }
+
+    public static function setStatus(int $id, string $status): bool
+    {
+        $order = self::find($id);
+        if ($order === null || !in_array($status, self::STATUSES, true)) {
+            return false;
+        }
+
+        $allowed = [
+            self::STATUS_DRAFT => [self::STATUS_VALIDATED, self::STATUS_CANCELLED],
+            self::STATUS_VALIDATED => [self::STATUS_DELIVERED, self::STATUS_CANCELLED],
+            self::STATUS_DELIVERED => [],
+            self::STATUS_CANCELLED => [],
+        ];
+
+        if (!in_array($status, $allowed[$order['status']], true)) {
+            return false;
+        }
+
+        $statement = Database::connection()->prepare(
+            'UPDATE orders SET status = :status, updated_at = CURRENT_TIMESTAMP WHERE id = :id'
+        );
+
+        return $statement->execute(['id' => $id, 'status' => $status]);
+    }
+
+    private static function lines(int $orderId): array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT l.id, l.product_id, l.quantity, l.unit_price,
+                    p.name AS product_name
+             FROM order_lines l
+             INNER JOIN products p ON p.id = l.product_id
+             WHERE l.order_id = :order_id
+             ORDER BY l.id ASC'
+        );
+        $statement->execute(['order_id' => $orderId]);
+
+        return $statement->fetchAll();
+    }
+
+    private static function replaceLines(PDO $pdo, int $orderId, array $lines): void
+    {
+        if ($lines === []) {
+            throw new RuntimeException('Une commande doit contenir au moins une ligne.');
+        }
+
+        $delete = $pdo->prepare('DELETE FROM order_lines WHERE order_id = :order_id');
+        $delete->execute(['order_id' => $orderId]);
+
+        $insert = $pdo->prepare(
+            'INSERT INTO order_lines (order_id, product_id, quantity, unit_price)
+             VALUES (:order_id, :product_id, :quantity, :unit_price)'
+        );
+        $product = $pdo->prepare(
+            'SELECT price FROM products WHERE id = :id AND deleted_at IS NULL'
+        );
+        $total = 0.0;
+
+        foreach ($lines as $line) {
+            $product->execute(['id' => $line['product_id']]);
+            $price = $product->fetchColumn();
+
+            if ($price === false) {
+                throw new RuntimeException('Un produit sélectionné n’existe plus.');
+            }
+
+            $unitPrice = (float) $price;
+            $quantity = (int) $line['quantity'];
+            $insert->execute([
+                'order_id' => $orderId,
+                'product_id' => $line['product_id'],
+                'quantity' => $quantity,
+                'unit_price' => $unitPrice,
+            ]);
+            $total += $unitPrice * $quantity;
+        }
+
+        $update = $pdo->prepare(
+            'UPDATE orders SET total_amount = :total, updated_at = CURRENT_TIMESTAMP WHERE id = :id'
+        );
+        $update->execute(['id' => $orderId, 'total' => $total]);
+    }
+}

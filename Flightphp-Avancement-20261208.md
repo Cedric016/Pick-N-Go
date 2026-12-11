@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 2026-12-11 |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 2 | Commandes et lignes de commande | Terminé | 2026-12-11 |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
@@ -62,29 +62,28 @@
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
 Les tables `categories` et `products` utilisent une clé primaire auto-incrémentée. `products.category_id` est obligatoire et pointe vers `categories` avec `ON DELETE RESTRICT`, afin d'éviter une suppression de catégorie encore utilisée. Le prix est un `REAL` positif ou nul et le stock est un entier positif ou nul. L'unicité `(category_id, name)` évite deux produits portant le même nom dans une catégorie. Les produits supprimés restent masqués grâce à `deleted_at`.
-
 ---
 
 ## Étape 2 : Commandes et lignes de commande
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 2026-12-11 | les deux |
+| Création d'une commande avec plusieurs lignes | [x] | 2026-12-11 | les deux |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 2026-12-11 | les deux |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 2026-12-11 | les deux |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 2026-12-11 | les deux |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 2026-12-11 | les deux |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 2026-12-11 | les deux |
+| Annulation d'une commande par le gestionnaire | [x] | 2026-12-11 | les deux |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total est recalculé à partir de `unit_price * quantity` pour chaque ligne, puis enregistré dans `orders.total_amount`. Le prix unitaire est copié au moment de la création ou de la modification afin de conserver le prix réellement facturé lorsque le catalogue change. Les statuts suivent `draft -> validated -> delivered`, avec `cancelled` possible depuis `draft` ou `validated`.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Une commande créée pour le client 1 a été ouverte avec un compte lié au client 2 : la réponse était une 403. Une commande `draft` a été modifiée puis validée par un gestionnaire ; la modification de cette commande validée a ensuite reçu une 403. L’annulation par le gestionnaire a produit le statut `cancelled`. Le total est passé de 182000 Ar à 114000 Ar après modification des lignes.
 
 ---
 

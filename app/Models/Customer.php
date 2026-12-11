@@ -8,6 +8,16 @@ use App\Core\Database;
 
 final class Customer
 {
+    public static function allActive(): array
+    {
+        return Database::connection()->query(
+            'SELECT id, first_name, last_name, email
+             FROM customers
+             WHERE deleted_at IS NULL
+             ORDER BY last_name ASC, first_name ASC'
+        )->fetchAll();
+    }
+
     public static function paginate(string $search = '', int $page = 1, int $perPage = 10): array
     {
         $page = max(1, $page);

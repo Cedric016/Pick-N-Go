@@ -38,13 +38,13 @@ INSERT OR IGNORE INTO customers (first_name, last_name, email, phone, address) V
 -- Commandes de démonstration. Les lignes ne sont insérées qu'une seule fois,
 -- même si le script est relancé (pas d'UNIQUE sur order_lines).
 INSERT OR IGNORE INTO orders (customer_id, order_number, status, total_amount)
-SELECT id, 'CMD-2026-0001', 'livree', 135000 FROM customers WHERE email = 'tiana.rakotoarisoa@example.com';
+SELECT id, 'CMD-2026-0001', 'delivered', 135000 FROM customers WHERE email = 'tiana.rakotoarisoa@example.com';
 
 INSERT OR IGNORE INTO orders (customer_id, order_number, status, total_amount)
-SELECT id, 'CMD-2026-0002', 'confirmee', 60000 FROM customers WHERE email = 'haingo.rasoanaivo@example.com';
+SELECT id, 'CMD-2026-0002', 'validated', 60000 FROM customers WHERE email = 'haingo.rasoanaivo@example.com';
 
 INSERT OR IGNORE INTO orders (customer_id, order_number, status, total_amount)
-SELECT id, 'CMD-2026-0003', 'en_attente', 49000 FROM customers WHERE email = 'tiana.rakotoarisoa@example.com';
+SELECT id, 'CMD-2026-0003', 'draft', 49000 FROM customers WHERE email = 'tiana.rakotoarisoa@example.com';
 
 INSERT INTO order_lines (order_id, product_id, quantity, unit_price)
 SELECT o.id, p.id, 1, p.price FROM orders o, products p

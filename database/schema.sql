@@ -52,8 +52,8 @@ CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     customer_id INTEGER NOT NULL,
     order_number TEXT NOT NULL UNIQUE,
-    status TEXT NOT NULL DEFAULT 'en_attente'
-        CHECK (status IN ('en_attente', 'confirmee', 'preparee', 'livree', 'annulee')),
+    status TEXT NOT NULL DEFAULT 'draft'
+        CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
     total_amount REAL NOT NULL DEFAULT 0 CHECK (total_amount >= 0),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT,

@@ -1,0 +1,277 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Auth;
+use App\Core\Csrf;
+use App\Core\View;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\Product;
+
+final class OrderController
+{
+    private const READERS = [Auth::ROLE_USER, Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
+    private const WRITERS = [Auth::ROLE_MANAGER, Auth::ROLE_ADMIN];
+
+    public function index(): void
+    {
+        Auth::requireRole(...self::READERS);
+        $customerId = $this->customerIdForCurrentUser();
+
+        View::render('orders/index', [
+            'title' => 'Commandes',
+            'orders' => Order::all($customerId),
+            'canManage' => Auth::hasRole(...self::WRITERS),
+            'flash' => $this->consumeFlash(),
+        ]);
+    }
+
+    public function show(string $id): void
+    {
+        Auth::requireRole(...self::READERS);
+        $order = $this->findAccessibleOrder($id);
+
+        View::render('orders/show', [
+            'title' => 'Commande ' . $order['order_number'],
+            'order' => $order,
+            'canManage' => Auth::hasRole(...self::WRITERS),
+            'flash' => $this->consumeFlash(),
+        ]);
+    }
+
+    public function create(): void
+    {
+        Auth::requireRole(...self::READERS);
+        $customerId = $this->customerIdForCurrentUser();
+        $canManage = Auth::hasRole(...self::WRITERS);
+
+        if (!$canManage && $customerId === null) {
+            http_response_code(403);
+            View::render('errors/403', ['title' => 'Compte non lié à un client']);
+            exit;
+        }
+
+        View::render('orders/form', [
+            'title' => 'Créer une commande',
+            'order' => $this->emptyOrder($customerId),
+            'customers' => $canManage ? Customer::allActive() : [],
+            'products' => Product::all(),
+            'errors' => [],
+            'action' => '/orders',
+            'method' => 'POST',
+            'canManage' => $canManage,
+            'flash' => $this->consumeFlash(),
+        ]);
+    }
+
+    public function store(): void
+    {
+        Auth::requireRole(...self::READERS);
+        $canManage = Auth::hasRole(...self::WRITERS);
+        $ownCustomerId = $this->customerIdForCurrentUser();
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            $this->redirectWithError('/orders/create', 'Jeton de sécurité invalide. Veuillez réessayer.');
+        }
+
+        $customerId = $canManage
+            ? filter_var($_POST['customer_id'] ?? '', FILTER_VALIDATE_INT)
+            : $ownCustomerId;
+
+        $lines = $this->collectLines();
+        $errors = [];
+
+        if ($customerId === false || $customerId === null || Customer::find((int) $customerId) === null) {
+            $errors['customer_id'] = 'Choisissez un client valide.';
+        }
+        if ($lines['errors'] !== []) {
+            $errors = array_merge($errors, $lines['errors']);
+        }
+
+        if ($errors !== []) {
+            View::render('orders/form', [
+                'title' => 'Créer une commande',
+                'order' => array_merge($this->emptyOrder($customerId), ['lines' => $lines['values']]),
+                'customers' => $canManage ? Customer::allActive() : [],
+                'products' => Product::all(),
+                'errors' => $errors,
+                'action' => '/orders',
+                'method' => 'POST',
+                'canManage' => $canManage,
+                'flash' => null,
+            ]);
+            return;
+        }
+
+        $id = Order::create((int) $customerId, $lines['values']);
+        $this->redirectWithFlash('/orders/' . $id, 'La commande a été créée avec succès.');
+    }
+
+    public function edit(string $id): void
+    {
+        Auth::requireRole(...self::READERS);
+        $order = $this->findAccessibleOrder($id);
+
+        if ($order['status'] !== Order::STATUS_DRAFT) {
+            http_response_code(403);
+            View::render('errors/403', ['title' => 'Commande non modifiable']);
+            exit;
+        }
+
+        View::render('orders/form', [
+            'title' => 'Modifier une commande',
+            'order' => $order,
+            'customers' => [],
+            'products' => Product::all(),
+            'errors' => [],
+            'action' => '/orders/' . $order['id'],
+            'method' => 'POST',
+            'canManage' => Auth::hasRole(...self::WRITERS),
+            'flash' => $this->consumeFlash(),
+        ]);
+    }
+
+    public function update(string $id): void
+    {
+        Auth::requireRole(...self::READERS);
+        $order = $this->findAccessibleOrder($id);
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            $this->redirectWithError('/orders/' . $order['id'] . '/edit', 'Jeton de sécurité invalide. Veuillez réessayer.');
+        }
+
+        if ($order['status'] !== Order::STATUS_DRAFT) {
+            http_response_code(403);
+            View::render('errors/403', ['title' => 'Commande non modifiable']);
+            exit;
+        }
+
+        $lines = $this->collectLines();
+        if ($lines['errors'] !== []) {
+            View::render('orders/form', [
+                'title' => 'Modifier une commande',
+                'order' => array_merge($order, ['lines' => $lines['values']]),
+                'customers' => [],
+                'products' => Product::all(),
+                'errors' => $lines['errors'],
+                'action' => '/orders/' . $order['id'],
+                'method' => 'POST',
+                'canManage' => Auth::hasRole(...self::WRITERS),
+                'flash' => null,
+            ]);
+            return;
+        }
+
+        Order::update((int) $order['id'], $lines['values']);
+        $this->redirectWithFlash('/orders/' . $order['id'], 'La commande a été modifiée avec succès.');
+    }
+
+    public function changeStatus(string $id): void
+    {
+        Auth::requireRole(...self::WRITERS);
+        $order = $this->findAccessibleOrder($id);
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            $this->redirectWithError('/orders/' . $order['id'], 'Jeton de sécurité invalide. Veuillez réessayer.');
+        }
+
+        $status = (string) ($_POST['status'] ?? '');
+        if (!Order::setStatus((int) $order['id'], $status)) {
+            $this->redirectWithError('/orders/' . $order['id'], 'Ce changement de statut n’est pas autorisé.');
+        }
+
+        $this->redirectWithFlash('/orders/' . $order['id'], 'Le statut de la commande a été mis à jour.');
+    }
+
+    private function findAccessibleOrder(string $id): array
+    {
+        $orderId = filter_var($id, FILTER_VALIDATE_INT);
+        $order = $orderId !== false ? Order::find((int) $orderId) : null;
+
+        if ($order === null) {
+            http_response_code(404);
+            View::render('errors/404', ['title' => 'Commande introuvable']);
+            exit;
+        }
+
+        if (!Auth::hasRole(...self::WRITERS) && (int) $order['customer_id'] !== $this->customerIdForCurrentUser()) {
+            http_response_code(403);
+            View::render('errors/403', ['title' => 'Accès refusé']);
+            exit;
+        }
+
+        return $order;
+    }
+
+    private function customerIdForCurrentUser(): ?int
+    {
+        $customerId = Auth::user()['customer_id'] ?? null;
+
+        return $customerId !== null ? (int) $customerId : null;
+    }
+
+    private function emptyOrder(?int $customerId): array
+    {
+        return [
+            'id' => null,
+            'customer_id' => $customerId,
+            'status' => Order::STATUS_DRAFT,
+            'lines' => [['product_id' => '', 'quantity' => 1]],
+        ];
+    }
+
+    private function collectLines(): array
+    {
+        $productIds = $_POST['product_id'] ?? [];
+        $quantities = $_POST['quantity'] ?? [];
+        $values = [];
+        $errors = [];
+
+        if (!is_array($productIds) || !is_array($quantities)) {
+            return ['values' => [], 'errors' => ['lines' => 'Ajoutez au moins une ligne valide.']];
+        }
+
+        foreach ($productIds as $index => $productId) {
+            $productId = filter_var($productId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $quantity = filter_var($quantities[$index] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+            if ($productId === false || $quantity === false) {
+                $errors['lines'] = 'Chaque ligne doit avoir un produit et une quantité supérieure à 0.';
+                continue;
+            }
+
+            $values[] = ['product_id' => (int) $productId, 'quantity' => (int) $quantity];
+        }
+
+        if ($values === []) {
+            $errors['lines'] = 'Ajoutez au moins une ligne valide.';
+        }
+
+        return ['values' => $values, 'errors' => $errors];
+    }
+
+    private function redirectWithFlash(string $url, string $message): never
+    {
+        $_SESSION['flash'] = $message;
+        header('Location: ' . $url);
+        exit;
+    }
+
+    private function redirectWithError(string $url, string $message): never
+    {
+        $_SESSION['flash'] = $message;
+        header('Location: ' . $url);
+        exit;
+    }
+
+    private function consumeFlash(): ?string
+    {
+        $flash = $_SESSION['flash'] ?? null;
+        unset($_SESSION['flash']);
+
+        return is_string($flash) && $flash !== '' ? $flash : null;
+    }
+}
