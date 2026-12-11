@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 2026-12-11 |
 | 2 | Commandes et lignes de commande | Terminé | 2026-12-11 |
-| 3 | Tri, recherche et filtres | À faire | … |
+| 3 | Tri, recherche et filtres | Terminé | 2026-12-11 |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
@@ -84,24 +84,23 @@ Le total est recalculé à partir de `unit_price * quantity` pour chaque ligne, 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
 Une commande créée pour le client 1 a été ouverte avec un compte lié au client 2 : la réponse était une 403. Une commande `draft` a été modifiée puis validée par un gestionnaire ; la modification de cette commande validée a ensuite reçu une 403. L’annulation par le gestionnaire a produit le statut `cancelled`. Le total est passé de 182000 Ar à 114000 Ar après modification des lignes.
-
 ---
 
 ## Étape 3 : Tri, recherche et filtres
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 2026-12-11 | les deux |
+| Recherche textuelle avec délai de déclenchement | [x] | 2026-12-11 | les deux |
+| Filtres (statut, date, catégorie) | [x] | 2026-12-11 | les deux |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 2026-12-11 | les deux |
+| Message clair quand aucun résultat ne correspond | [x] | 2026-12-11 | les deux |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Depuis la page, le formulaire envoie `q`, `status`, `from`, `to`, `category_id`, `sort` et `direction` dans l'adresse. Le contrôleur valide ces paramètres puis les transmet au modèle. Le modèle construit une requête SQL préparée, ajoute les filtres avec `WHERE`/`EXISTS`, puis applique un tri issu d'une liste blanche de colonnes. La recherche est déclenchée après 500 ms afin d'éviter une requête à chaque frappe.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 1002 commandes chargées pour le client 1 ; la requête de tri serveur a répondu en 3,47 ms sur la base locale.
 
 ---
 
@@ -129,7 +128,7 @@ Une commande créée pour le client 1 a été ouverte avec un compte lié au cli
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La recherche combinée `q=CMD-2026-0003`, statut `draft`, dates du 2026-12-11, catégorie 6 et tri total croissant a retourné la commande attendue. Le tri par total croissant a placé la commande 49000 Ar avant celle de 135000 Ar. Une recherche `NOTFOUND-STEP3` a affiché l'état « Aucune commande ne correspond aux filtres ». Les paramètres ont été conservés dans les liens de tri et les champs du formulaire.
 
 ---
 

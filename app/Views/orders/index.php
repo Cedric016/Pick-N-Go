@@ -13,20 +13,80 @@
     </div>
 <?php endif; ?>
 
+<form class="filter-form" method="get" action="/orders" id="order-filter-form">
+    <div class="filter-grid">
+        <div class="form-field filter-search">
+            <label for="q">Recherche</label>
+            <input id="q" type="search" name="q" value="<?= htmlspecialchars($filters['q'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Numéro, client ou e-mail">
+        </div>
+        <div class="form-field">
+            <label for="status">Statut</label>
+            <select id="status" name="status">
+                <option value="">Tous les statuts</option>
+                <?php foreach (\App\Models\Order::STATUSES as $status): ?>
+                    <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="category_id">Catégorie</label>
+            <select id="category_id" name="category_id">
+                <option value="">Toutes les catégories</option>
+                <?php foreach ($categories as $category): ?>
+                    <option value="<?= (int) $category['id'] ?>" <?= $filters['category_id'] === (int) $category['id'] ? 'selected' : '' ?>><?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="from">Depuis</label>
+            <input id="from" type="date" name="from" value="<?= htmlspecialchars($filters['from'], ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+        <div class="form-field">
+            <label for="to">Jusqu’au</label>
+            <input id="to" type="date" name="to" value="<?= htmlspecialchars($filters['to'], ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+    </div>
+    <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort'], ENT_QUOTES, 'UTF-8') ?>">
+    <input type="hidden" name="direction" value="<?= htmlspecialchars($filters['direction'], ENT_QUOTES, 'UTF-8') ?>">
+    <div class="form-actions">
+        <button class="button" type="submit">Appliquer</button>
+        <?php if ($hasFilters): ?>
+            <a class="button button-secondary" href="/orders">Effacer</a>
+        <?php endif; ?>
+    </div>
+</form>
+
 <?php if (empty($orders)): ?>
     <div class="empty-state">
-        <h2>Aucune commande pour le moment</h2>
-        <p>Créez une première commande pour commencer.</p>
+        <h2><?= $hasFilters ? 'Aucune commande ne correspond aux filtres' : 'Aucune commande pour le moment' ?></h2>
+        <p><?= $hasFilters ? 'Modifiez vos critères ou effacez les filtres.' : 'Créez une première commande pour commencer.' ?></p>
     </div>
 <?php else: ?>
     <div class="table-wrapper">
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Numéro</th>
-                    <th>Client</th>
-                    <th>Statut</th>
-                    <th>Total</th>
+                    <?php
+                        $sortLabels = [
+                            'order_number' => 'Numéro',
+                            'customer' => 'Client',
+                            'status' => 'Statut',
+                            'total' => 'Total',
+                            'created_at' => 'Date',
+                        ];
+                    ?>
+                    <?php foreach ($sortLabels as $column => $label): ?>
+                        <?php
+                            $nextDirection = $filters['sort'] === $column && $filters['direction'] === 'asc' ? 'desc' : 'asc';
+                            $query = array_merge($filters, ['sort' => $column, 'direction' => $nextDirection]);
+                        ?>
+                        <th>
+                            <a href="/orders?<?= htmlspecialchars(http_build_query($query), ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                                <?= $filters['sort'] === $column ? ($filters['direction'] === 'asc' ? '▲' : '▼') : '' ?>
+                            </a>
+                        </th>
+                    <?php endforeach; ?>
                     <th>Actions</th>
                 </tr>
             </thead>

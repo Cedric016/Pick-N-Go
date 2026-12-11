@@ -92,6 +92,7 @@ PICK-N-GO/
 - `/orders/{id}` : détail d'une commande et de ses lignes
 - `/orders/{id}/edit` : modification d'une commande `draft`
 - `/orders/{id}/status` : changement de statut (gestionnaire ou administrateur)
+- `/orders?q=...&status=...&from=...&to=...&category_id=...&sort=...&direction=...` : recherche, filtres et tri côté serveur
 - `/register` : inscription (compte `utilisateur`)
 - `/login` : connexion ; `/logout` : déconnexion (formulaire POST)
 - `/customers` : liste, recherche et pagination des clients (connexion requise)
@@ -112,6 +113,12 @@ php scripts/init-db.php
 ```
 
 Attention : le script initialise la base en exécutant le schéma et les données de démonstration. Il ne supprime pas la base existante.
+
+Si une base créée avant l'étape 2 contient les anciens statuts français, migrez-la sans supprimer les données :
+
+```powershell
+php scripts/migrate-order-status.php
+```
 
 ## 5 bis. Premier compte administrateur
 

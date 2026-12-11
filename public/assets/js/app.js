@@ -11,6 +11,8 @@ document.addEventListener('submit', (event) => {
 const orderLineList = document.querySelector('.order-line-list');
 const addOrderLine = document.querySelector('#add-order-line');
 const orderLineTemplate = document.querySelector('#order-line-template');
+const orderFilterForm = document.querySelector('#order-filter-form');
+const orderSearch = document.querySelector('#order-filter-form input[name="q"]');
 
 if (orderLineList instanceof HTMLElement && addOrderLine instanceof HTMLButtonElement && orderLineTemplate instanceof HTMLTemplateElement) {
     addOrderLine.addEventListener('click', () => {
@@ -25,5 +27,13 @@ if (orderLineList instanceof HTMLElement && addOrderLine instanceof HTMLButtonEl
                 button.closest('.order-line-row')?.remove();
             }
         }
+    });
+}
+
+if (orderFilterForm instanceof HTMLFormElement && orderSearch instanceof HTMLInputElement) {
+    let searchTimer;
+    orderSearch.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => orderFilterForm.requestSubmit(), 500);
     });
 }

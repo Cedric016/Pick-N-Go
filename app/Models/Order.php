@@ -22,7 +22,7 @@ final class Order
         self::STATUS_CANCELLED,
     ];
 
-    public static function all(?int $customerId = null): array
+    public static function search(array $filters, ?int $customerId = null): array
     {
         $sql = '
             SELECT o.id, o.order_number, o.status, o.total_amount, o.created_at,
@@ -32,12 +32,64 @@ final class Order
             WHERE c.deleted_at IS NULL';
         $parameters = [];
 
+        $search = trim((string) ($filters['q'] ?? ''));
+        if ($search !== '') {
+            $sql .= ' AND (
+                o.order_number LIKE :search
+                OR c.first_name LIKE :search
+                OR c.last_name LIKE :search
+                OR c.email LIKE :search
+            )';
+            $parameters['search'] = '%' . $search . '%';
+        }
+
         if ($customerId !== null) {
             $sql .= ' AND o.customer_id = :customer_id';
             $parameters['customer_id'] = $customerId;
         }
 
-        $sql .= ' ORDER BY o.created_at DESC, o.id DESC';
+        $status = (string) ($filters['status'] ?? '');
+        if (in_array($status, self::STATUSES, true)) {
+            $sql .= ' AND o.status = :status';
+            $parameters['status'] = $status;
+        }
+
+        $from = (string) ($filters['from'] ?? '');
+        if ($from !== '') {
+            $sql .= ' AND date(o.created_at) >= date(:from)';
+            $parameters['from'] = $from;
+        }
+
+        $to = (string) ($filters['to'] ?? '');
+        if ($to !== '') {
+            $sql .= ' AND date(o.created_at) <= date(:to)';
+            $parameters['to'] = $to;
+        }
+
+        $categoryId = (int) ($filters['category_id'] ?? 0);
+        if ($categoryId > 0) {
+            $sql .= ' AND EXISTS (
+                SELECT 1
+                FROM order_lines l
+                INNER JOIN products p ON p.id = l.product_id
+                WHERE l.order_id = o.id AND p.category_id = :category_id
+            )';
+            $parameters['category_id'] = $categoryId;
+        }
+
+        $sortColumns = [
+            'order_number' => 'o.order_number',
+            'customer' => 'c.last_name',
+            'status' => 'o.status',
+            'total' => 'o.total_amount',
+            'created_at' => 'o.created_at',
+        ];
+        $sort = (string) ($filters['sort'] ?? 'created_at');
+        $sortSql = $sortColumns[$sort] ?? $sortColumns['created_at'];
+        $direction = strtoupper((string) ($filters['direction'] ?? 'desc'));
+        $direction = $direction === 'ASC' ? 'ASC' : 'DESC';
+
+        $sql .= " ORDER BY {$sortSql} {$direction}, o.id {$direction}";
         $statement = Database::connection()->prepare($sql);
         $statement->execute($parameters);
 

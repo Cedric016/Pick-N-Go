@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\View;
 use App\Models\Customer;
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 
@@ -20,11 +21,15 @@ final class OrderController
     {
         Auth::requireRole(...self::READERS);
         $customerId = $this->customerIdForCurrentUser();
+        $filters = $this->parseFilters();
 
         View::render('orders/index', [
             'title' => 'Commandes',
-            'orders' => Order::all($customerId),
+            'orders' => Order::search($filters, $customerId),
             'canManage' => Auth::hasRole(...self::WRITERS),
+            'filters' => $filters,
+            'categories' => Category::all(),
+            'hasFilters' => $this->hasFilters($filters),
             'flash' => $this->consumeFlash(),
         ]);
     }
@@ -211,6 +216,62 @@ final class OrderController
         $customerId = Auth::user()['customer_id'] ?? null;
 
         return $customerId !== null ? (int) $customerId : null;
+    }
+
+    private function parseFilters(): array
+    {
+        $sort = (string) ($_GET['sort'] ?? 'created_at');
+        if (!in_array($sort, ['order_number', 'customer', 'status', 'total', 'created_at'], true)) {
+            $sort = 'created_at';
+        }
+
+        $direction = strtolower((string) ($_GET['direction'] ?? 'desc'));
+        if (!in_array($direction, ['asc', 'desc'], true)) {
+            $direction = 'desc';
+        }
+
+        $status = (string) ($_GET['status'] ?? '');
+        if (!in_array($status, Order::STATUSES, true)) {
+            $status = '';
+        }
+
+        $from = $this->parseDate($_GET['from'] ?? null);
+        $to = $this->parseDate($_GET['to'] ?? null);
+        $categoryId = filter_var($_GET['category_id'] ?? '', FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+
+        return [
+            'q' => trim((string) ($_GET['q'] ?? '')),
+            'sort' => $sort,
+            'direction' => $direction,
+            'status' => $status,
+            'from' => $from,
+            'to' => $to,
+            'category_id' => $categoryId === false ? 0 : (int) $categoryId,
+        ];
+    }
+
+    private function parseDate(mixed $value): string
+    {
+        if (!is_string($value) || $value === '') {
+            return '';
+        }
+
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $date !== false && $date->format('Y-m-d') === $value
+            ? $value
+            : '';
+    }
+
+    private function hasFilters(array $filters): bool
+    {
+        return $filters['q'] !== ''
+            || $filters['status'] !== ''
+            || $filters['from'] !== ''
+            || $filters['to'] !== ''
+            || $filters['category_id'] > 0;
     }
 
     private function emptyOrder(?int $customerId): array
