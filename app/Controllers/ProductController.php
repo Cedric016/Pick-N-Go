@@ -179,8 +179,8 @@ final class ProductController
         }
 
         $price = filter_var($values['price'], FILTER_VALIDATE_FLOAT);
-        if ($price === false || $price < 0) {
-            $errors['price'] = 'Le prix doit être un nombre supérieur ou égal à 0.';
+        if ($price === false || $price < 0 || abs($price - round($price, 2)) > 0.000001) {
+            $errors['price'] = 'Le prix doit être un nombre supérieur ou égal à 0, avec au plus 2 décimales.';
         } else {
             $values['price'] = (float) $price;
         }

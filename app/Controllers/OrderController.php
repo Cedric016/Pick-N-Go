@@ -85,11 +85,12 @@ final class OrderController
         $customerId = $canManage
             ? filter_var($_POST['customer_id'] ?? '', FILTER_VALIDATE_INT)
             : $ownCustomerId;
+        $customerId = is_int($customerId) ? $customerId : null;
 
         $lines = $this->collectLines();
         $errors = [];
 
-        if ($customerId === false || $customerId === null || Customer::find((int) $customerId) === null) {
+        if ($customerId === null || Customer::find($customerId) === null) {
             $errors['customer_id'] = 'Choisissez un client valide.';
         }
         if ($lines['errors'] !== []) {
@@ -99,7 +100,7 @@ final class OrderController
         if ($errors !== []) {
             View::render('orders/form', [
                 'title' => 'Créer une commande',
-                'order' => array_merge($this->emptyOrder($customerId), ['lines' => $lines['values']]),
+                'order' => array_merge($this->emptyOrder($customerId), ['lines' => $lines['rows']]),
                 'customers' => $canManage ? Customer::allActive() : [],
                 'products' => Product::all(),
                 'errors' => $errors,
@@ -158,7 +159,7 @@ final class OrderController
         if ($lines['errors'] !== []) {
             View::render('orders/form', [
                 'title' => 'Modifier une commande',
-                'order' => array_merge($order, ['lines' => $lines['values']]),
+                'order' => array_merge($order, ['lines' => $lines['rows']]),
                 'customers' => [],
                 'products' => Product::all(),
                 'errors' => $lines['errors'],
@@ -284,34 +285,53 @@ final class OrderController
         ];
     }
 
+    /**
+     * Valide les lignes envoyées par le formulaire.
+     * - values : lignes valides, prêtes à être enregistrées ;
+     * - rows : saisie brute de toutes les lignes, pour la réafficher après une erreur ;
+     * - errors : message à afficher près de la liste des lignes.
+     */
     private function collectLines(): array
     {
         $productIds = $_POST['product_id'] ?? [];
         $quantities = $_POST['quantity'] ?? [];
-        $values = [];
-        $errors = [];
 
         if (!is_array($productIds) || !is_array($quantities)) {
-            return ['values' => [], 'errors' => ['lines' => 'Ajoutez au moins une ligne valide.']];
+            return ['values' => [], 'rows' => [], 'errors' => ['lines' => 'Ajoutez au moins une ligne valide.']];
         }
 
-        foreach ($productIds as $index => $productId) {
-            $productId = filter_var($productId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-            $quantity = filter_var($quantities[$index] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $values = [];
+        $rows = [];
+        $errors = [];
+
+        foreach ($productIds as $index => $rawProductId) {
+            $rawQuantity = $quantities[$index] ?? '';
+            $rows[] = [
+                'product_id' => is_scalar($rawProductId) ? (string) $rawProductId : '',
+                'quantity' => is_scalar($rawQuantity) ? (string) $rawQuantity : '',
+            ];
+
+            $productId = filter_var($rawProductId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $quantity = filter_var($rawQuantity, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
             if ($productId === false || $quantity === false) {
                 $errors['lines'] = 'Chaque ligne doit avoir un produit et une quantité supérieure à 0.';
                 continue;
             }
 
+            if (Product::find((int) $productId) === null) {
+                $errors['lines'] = 'Un produit sélectionné n’existe plus. Choisissez-le à nouveau.';
+                continue;
+            }
+
             $values[] = ['product_id' => (int) $productId, 'quantity' => (int) $quantity];
         }
 
-        if ($values === []) {
+        if ($rows === []) {
             $errors['lines'] = 'Ajoutez au moins une ligne valide.';
         }
 
-        return ['values' => $values, 'errors' => $errors];
+        return ['values' => $values, 'rows' => $rows, 'errors' => $errors];
     }
 
     private function redirectWithFlash(string $url, string $message): never

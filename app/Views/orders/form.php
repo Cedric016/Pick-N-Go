@@ -30,6 +30,9 @@
                     </option>
                 <?php endforeach; ?>
             </select>
+            <?php if (!empty($errors['customer_id'])): ?>
+                <small id="customer_id_error" class="field-error"><?= htmlspecialchars($errors['customer_id'], ENT_QUOTES, 'UTF-8') ?></small>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 
@@ -49,12 +52,16 @@
                 </div>
                 <div class="form-field">
                     <label>Quantité</label>
-                    <input type="number" name="quantity[]" min="1" step="1" required value="<?= (int) $line['quantity'] ?>">
+                    <input type="number" name="quantity[]" min="1" step="1" required value="<?= htmlspecialchars((string) $line['quantity'], ENT_QUOTES, 'UTF-8') ?>">
                 </div>
                 <button class="button button-danger remove-order-line" type="button">Retirer</button>
             </div>
         <?php endforeach; ?>
     </div>
+
+    <?php if (!empty($errors['lines'])): ?>
+        <small id="lines_error" class="field-error"><?= htmlspecialchars($errors['lines'], ENT_QUOTES, 'UTF-8') ?></small>
+    <?php endif; ?>
 
     <button class="button button-secondary" id="add-order-line" type="button">Ajouter une ligne</button>
 

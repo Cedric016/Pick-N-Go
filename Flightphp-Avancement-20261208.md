@@ -39,7 +39,7 @@
 | 1 | Produits et catégories | Terminé | 2026-12-11 |
 | 2 | Commandes et lignes de commande | Terminé | 2026-12-11 |
 | 3 | Tri, recherche et filtres | Terminé | 2026-12-11 |
-| 4 | Formulaires complets | À faire | … |
+| 4 | Formulaires complets | Terminé | 2026-12-11 |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
@@ -106,15 +106,19 @@ Depuis la page, le formulaire envoie `q`, `status`, `from`, `to`, `category_id`,
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Connexion | E-mail et mot de passe obligatoires ; jeton de sécurité vérifié ; message générique (on ne révèle pas si l'e-mail existe) | Message en haut du formulaire |
+| Inscription | E-mail valide, 180 caractères max, unique ; mot de passe de 8 à 72 octets ; confirmation identique ; rôle toujours « utilisateur » | Sous chaque champ concerné |
+| Client | Prénom et nom de 2 à 80 caractères ; e-mail facultatif, valide, 180 caractères max, unique parmi les clients actifs ; téléphone 30 caractères max ; adresse 255 caractères max | Sous chaque champ + liste récapitulative |
+| Produit | Catégorie existante ; nom de 2 à 120 caractères, unique dans la catégorie ; description 1000 caractères max ; prix ≥ 0 avec au plus 2 décimales ; stock entier ≥ 0 | Sous chaque champ + liste récapitulative |
+| Commande | Client valide (gestionnaire) ; au moins une ligne ; chaque ligne a un produit existant et une quantité entière ≥ 1 ; modifiable uniquement en brouillon | Sous le champ client et sous la liste des lignes ; lignes saisies conservées |
 
 ---
 
@@ -221,7 +225,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 4 | Claude | Relire les formulaires, repérer les écarts entre contrôles client et serveur, corriger les erreurs 500 de commande | Requêtes HTTP sur une copie de la base : client invalide, produit inexistant, prix à 3 décimales, ligne invalide, commande valide, modification de brouillon | Contrôle d'existence des produits, client invalide sans erreur 500, lignes saisies conservées, erreurs près des champs, prix limité à 2 décimales |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
