@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="PICK-N-GO, votre boutique en ligne.">
     <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> | PICK-N-GO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..700&display=swap">
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
