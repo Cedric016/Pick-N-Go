@@ -242,11 +242,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| 1 | Claude (Claude Code) | Ajouter la corbeille : liste, restauration, suppression définitive, journal | 33 contrôles dans Chrome sur une base neuve, puis nouveau passage des 42 contrôles précédents | L'ancien écran « clients supprimés » est remplacé par la corbeille. Règles et droits à valider par le binôme |
-| 2 | Claude (Claude Code) | Ajouter les alertes de stock bas et de commandes en retard, avec icône, texte et lien vers la liste filtrée | Tests des seuils, des exclusions et des droits sur une base neuve, captures d'écran | Seuil de 10 et délai de 3 jours proposés par l'IA, à valider par le binôme |
-| 3 | Claude (Claude Code) | Ajouter les préférences : langue français ou anglais, notifications, enregistrement en base | 19 contrôles par script, dont la comparaison des textes français avant et après sur 30 pages | Traductions anglaises et règle d'envoi des notifications proposées par l'IA, à relire par le binôme |
-| 4 | Claude (Claude Code) | Gérer la perte de connexion : message, saisie conservée, nouvel essai sans doublon | 27 contrôles dans Chrome, réseau coupé et réponse perdue | Premier message de doublon complété : il invite à vérifier le contenu si la saisie a changé entre les deux essais |
-| 5 | Claude (Claude Code) | Contrôle qualité : secrets, droits, base neuve, tests automatisés | 79 tests sur une installation neuve, et deux failles ajoutées exprès pour vérifier qu'ils les détectent | Test de l'e-mail corrigé : il lisait un seul message alors que deux personnes sont prévenues |
+| 1 | Claude | Ajouter la corbeille : liste, restauration, suppression définitive, journal | 33 contrôles dans Chrome sur une base neuve, puis nouveau passage des 42 contrôles précédents | L'ancien écran « clients supprimés » est remplacé par la corbeille. Règles et droits à valider par le binôme |
+| 2 | Claude | Ajouter les alertes de stock bas et de commandes en retard, avec icône, texte et lien vers la liste filtrée | Tests des seuils, des exclusions et des droits sur une base neuve, captures d'écran | Seuil de 10 et délai de 3 jours proposés par l'IA, à valider par le binôme |
+| 3 | Claude | Ajouter les préférences : langue français ou anglais, notifications, enregistrement en base | 19 contrôles par script, dont la comparaison des textes français avant et après sur 30 pages | Traductions anglaises et règle d'envoi des notifications proposées par l'IA, à relire par le binôme |
+| 4 | Claude | Gérer la perte de connexion : message, saisie conservée, nouvel essai sans doublon | 27 contrôles dans Chrome, réseau coupé et réponse perdue | Premier message de doublon complété : il invite à vérifier le contenu si la saisie a changé entre les deux essais |
+| 5 | Claude | Contrôle qualité : secrets, droits, base neuve, tests automatisés | 79 tests sur une installation neuve, et deux failles ajoutées exprès pour vérifier qu'ils les détectent | Test de l'e-mail corrigé : il lisait un seul message alors que deux personnes sont prévenues |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
