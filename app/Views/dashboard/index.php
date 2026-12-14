@@ -29,11 +29,26 @@ $barWidth = $slot * 0.7;
 <section class="dashboard-alerts" aria-labelledby="alerts-title">
     <h2 id="alerts-title">Alertes</h2>
     <?php if ($lowStock > 0): ?>
-        <div class="notice">
-            <strong>Stock bas :</strong>
-            <?= (int) $lowStock ?> <?= $lowStock > 1 ? 'produits ont' : 'produit a' ?> un stock inférieur à <?= (int) $lowStockThreshold ?>.
+        <div class="notice alert-item">
+            <svg class="alert-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg>
+            <p>
+                <strong>Stock bas :</strong>
+                <?= (int) $lowStock ?> <?= $lowStock > 1 ? 'produits ont' : 'produit a' ?> un stock inférieur à <?= (int) $lowStockThreshold ?>.
+            </p>
+            <a class="kpi-link" href="/products?stock=bas">Voir les produits en stock bas</a>
         </div>
-    <?php else: ?>
+    <?php endif; ?>
+    <?php if ($late > 0): ?>
+        <div class="notice alert-item">
+            <svg class="alert-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <p>
+                <strong>Commandes en retard :</strong>
+                <?= (int) $late ?> <?= $late > 1 ? 'commandes validées' : 'commande validée' ?> depuis plus de <?= (int) $lateAfterDays ?> jours, pas encore <?= $late > 1 ? 'livrées' : 'livrée' ?>.
+            </p>
+            <a class="kpi-link" href="/orders?late=1">Voir les commandes en retard</a>
+        </div>
+    <?php endif; ?>
+    <?php if ($lowStock === 0 && $late === 0): ?>
         <p class="kpi-caption">Aucune alerte pour le moment.</p>
     <?php endif; ?>
 </section>

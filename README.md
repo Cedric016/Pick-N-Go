@@ -2,7 +2,7 @@
 
 Application web de gestion pour une vente de packs de produits (clients, produits, commandes), réalisée avec PHP, FlightPHP et SQLite.
 
-> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille est en place ; alertes, préférences et perte de connexion restent à faire.
+> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille et les alertes du tableau de bord sont en place ; préférences et perte de connexion restent à faire.
 
 ## 1. Prérequis
 
@@ -91,6 +91,7 @@ PICK-N-GO/
 
 - `/` : accueil
 - `/products` : catalogue des produits actifs avec leur catégorie (connexion requise)
+- `/products?stock=bas` : produits en stock bas (stock inférieur à 10)
 - `/products/create` : création d'un produit (gestionnaire ou administrateur)
 - `/products/{id}` : détail d'un produit (connexion requise)
 - `/products/{id}/edit` : modification d'un produit (gestionnaire ou administrateur)
@@ -101,6 +102,8 @@ PICK-N-GO/
 - `/orders/{id}/edit` : modification d'une commande `draft`
 - `/orders/{id}/status` : changement de statut (gestionnaire ou administrateur)
 - `/orders?q=...&status=...&from=...&to=...&category_id=...&sort=...&direction=...` : recherche, filtres et tri côté serveur
+- `/orders?late=1` : commandes en retard (validées depuis plus de 3 jours, pas encore livrées)
+- `/dashboard` : alertes, chiffres et graphique des ventes (gestionnaire ou administrateur)
 - `/profile` : profil du compte connecté (nom, prénom, e-mail) ; le rôle n'est jamais modifiable ici
 - `/profile/password` : changement de mot de passe (ancien mot de passe obligatoire)
 - `/register` : inscription (compte `utilisateur`)

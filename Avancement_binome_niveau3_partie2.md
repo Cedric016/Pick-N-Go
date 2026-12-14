@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 2026-12-14 |
-| 2 | Alertes du tableau de bord | En cours | … |
+| 2 | Alertes du tableau de bord | Terminé | 2026-12-14 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -77,15 +77,17 @@ Proposition, à valider par le binôme : non. La corbeille sert à rattraper une
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Alerte de stock bas, avec un seuil défini | [x] | 2026-12-14 | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de commandes en retard | [x] | 2026-12-14 | … |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-14 | … |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-14 | … |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-14 | … |
 
 **Définitions retenues :**
 
 - Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur fixe, la même pour tous les produits. Un produit est en stock bas si son stock est strictement inférieur à 10 (`Product::LOW_STOCK_THRESHOLD`), rupture comprise. Les produits supprimés ou d'une catégorie supprimée sont exclus, comme dans le catalogue. Choix à valider par le binôme.
-- Critère d'une commande en retard : …
+- Critère d'une commande en retard : commande validée depuis plus de 3 jours (72 heures, `Order::LATE_AFTER_DAYS`) et pas encore livrée. Le délai part de la date de validation lue dans l'historique des statuts, pas de la date de création. Pour une commande sans historique, la dernière modification, puis la date de création, sont utilisées. Choix à valider par le binôme.
+- Liens : `/products?stock=bas` et `/orders?late=1`. L'alerte et la liste utilisent la même condition SQL, donc le nombre affiché est celui de la liste.
+- Limite connue : valider une commande ne diminue pas le stock. L'alerte dépend du stock saisi dans la fiche produit.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
@@ -95,8 +97,25 @@ FROM products p
 INNER JOIN categories c ON c.id = p.category_id
 WHERE p.deleted_at IS NULL
   AND c.deleted_at IS NULL
-  AND p.stock_quantity < :threshold -- 10
+  AND p.stock_quantity < 10 -- Product::LOW_STOCK_THRESHOLD
 ```
+
+**Requête SQL de l'alerte de commandes en retard :**
+
+```sql
+SELECT COUNT(*)
+FROM orders o
+WHERE o.status = 'validated'
+  AND COALESCE(
+        (SELECT MAX(h.created_at)
+         FROM order_status_history h
+         WHERE h.order_id = o.id AND h.new_status = 'validated'),
+        o.updated_at,
+        o.created_at
+      ) < datetime('now', '-3 days') -- Order::LATE_AFTER_DAYS
+```
+
+**Tests réalisés (2026-12-14, script PHP et requêtes HTTP, base neuve) :** stock de 10 sans alerte, rupture comptée, produit ou catégorie supprimés exclus ; commande validée depuis 71 heures sans alerte, depuis 73 heures en alerte ; commande ancienne validée hier sans alerte ; livrées, annulées et brouillons exclus ; même nombre dans l'alerte et dans la liste ; tableau de bord en 403 pour l'utilisateur, qui ne voit que ses propres commandes avec le filtre. Affichage contrôlé sur captures à 1200 px et 500 px.
 
 ---
 
@@ -178,6 +197,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 1 | Claude (Claude Code) | Ajouter la corbeille : liste, restauration, suppression définitive, journal | 33 contrôles dans Chrome sur une base neuve, puis nouveau passage des 42 contrôles précédents | L'ancien écran « clients supprimés » est remplacé par la corbeille. Règles et droits à valider par le binôme |
+| 2 | Claude (Claude Code) | Ajouter les alertes de stock bas et de commandes en retard, avec icône, texte et lien vers la liste filtrée | Tests des seuils, des exclusions et des droits sur une base neuve, captures d'écran | Seuil de 10 et délai de 3 jours proposés par l'IA, à valider par le binôme |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -196,6 +216,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 2026-12-14 | … | Étape 1 : corbeille et restauration | Étapes 2 à 6 ; validation des règles de l'étape 1 par le binôme | … |
+| 2026-12-14 | … | Étape 2 : alertes du tableau de bord | Étapes 3 à 6 ; validation du seuil et du délai par le binôme | … |
 
 ---
 

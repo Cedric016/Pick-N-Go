@@ -44,18 +44,22 @@ final class Dashboard
      */
     public static function lowStockCount(): int
     {
-        $statement = Database::connection()->prepare(
+        return (int) Database::connection()->query(
             'SELECT COUNT(*)
              FROM products p
              INNER JOIN categories c ON c.id = p.category_id
              WHERE p.deleted_at IS NULL
                AND c.deleted_at IS NULL
-               AND p.stock_quantity < :threshold'
-        );
-        $statement->bindValue('threshold', Product::LOW_STOCK_THRESHOLD, \PDO::PARAM_INT);
-        $statement->execute();
+               AND ' . Product::LOW_STOCK_CONDITION
+        )->fetchColumn();
+    }
 
-        return (int) $statement->fetchColumn();
+    /** Commandes validées depuis trop longtemps et pas encore livrées : état actuel. */
+    public static function lateCount(): int
+    {
+        return (int) Database::connection()->query(
+            'SELECT COUNT(*) FROM orders o WHERE ' . Order::LATE_CONDITION
+        )->fetchColumn();
     }
 
     /** Chiffre d'affaires : commandes validées ou livrées. Les brouillons et annulées sont exclus. */

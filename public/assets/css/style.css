@@ -444,6 +444,14 @@ nav a[aria-current]::after {
     grid-template-columns: 2fr repeat(4, 1fr);
     gap: 14px;
 }
+.filter-form .filter-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-top: 14px;
+}
+.filter-form .filter-check input { flex: none; width: 20px; min-height: 20px; height: 20px; accent-color: var(--primary); }
 .search-form label {
     display: block;
     margin-bottom: 8px;
@@ -697,6 +705,20 @@ nav a[aria-current]::after {
 
 .dashboard-alerts h2 { margin: 0 0 12px; font-size: 1.25rem; }
 .dashboard-alerts .notice { margin-bottom: 12px; padding: 16px 20px; }
+.alert-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.alert-item p { flex: 1 1 220px; max-width: none; margin: 0; }
+.alert-item .kpi-link,
+.filter-active .kpi-link { margin-top: 0; }
+.alert-icon {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
 .period-grid {
     display: grid;

@@ -23,9 +23,12 @@ final class ProductController
     public function index(): void
     {
         Auth::requireRole(...self::READERS);
+        $lowStockOnly = ($_GET['stock'] ?? '') === 'bas';
         View::render('products/index', [
             'title' => 'Catalogue',
-            'products' => Product::all(),
+            'products' => Product::all($lowStockOnly),
+            'lowStockOnly' => $lowStockOnly,
+            'lowStockThreshold' => Product::LOW_STOCK_THRESHOLD,
             'canWrite' => Auth::hasRole(...self::WRITERS),
             'flash' => $this->consumeFlash(),
         ]);

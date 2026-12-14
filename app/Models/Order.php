@@ -15,6 +15,23 @@ final class Order
     public const STATUS_DELIVERED = 'delivered';
     public const STATUS_CANCELLED = 'cancelled';
 
+    /** Une commande est en retard si elle est validée depuis plus de ce nombre de jours sans être livrée. */
+    public const LATE_AFTER_DAYS = 3;
+
+    /**
+     * Condition SQL « commande en retard » (alias o = orders), partagée par l'alerte et la liste.
+     * La date de validation vient de l'historique ; à défaut (commande plus ancienne que
+     * l'historique), la dernière modification puis la date de création sont utilisées.
+     */
+    public const LATE_CONDITION = "o.status = 'validated'
+        AND COALESCE(
+            (SELECT MAX(h.created_at)
+             FROM order_status_history h
+             WHERE h.order_id = o.id AND h.new_status = 'validated'),
+            o.updated_at,
+            o.created_at
+        ) < datetime('now', '-" . self::LATE_AFTER_DAYS . " days')";
+
     public const STATUSES = [
         self::STATUS_DRAFT,
         self::STATUS_VALIDATED,
@@ -62,6 +79,10 @@ final class Order
         if (in_array($status, self::STATUSES, true)) {
             $sql .= ' AND o.status = :status';
             $parameters['status'] = $status;
+        }
+
+        if (!empty($filters['late'])) {
+            $sql .= ' AND ' . self::LATE_CONDITION;
         }
 
         $from = (string) ($filters['from'] ?? '');

@@ -11,12 +11,18 @@ final class Product
     /** Un produit est en stock bas quand son stock est strictement inférieur à ce seuil. */
     public const LOW_STOCK_THRESHOLD = 10;
 
+    /** Condition SQL « stock bas » (alias p = products), partagée par l'alerte et le catalogue. */
+    public const LOW_STOCK_CONDITION = 'p.stock_quantity < ' . self::LOW_STOCK_THRESHOLD;
+
     /**
      * Retourne les produits actifs avec leur catégorie.
      * Cette méthode sert de point de départ au catalogue.
+     * Avec $lowStockOnly, seuls les produits en stock bas sont gardés, du plus petit stock au plus grand.
      */
-    public static function all(): array
+    public static function all(bool $lowStockOnly = false): array
     {
+        $filter = $lowStockOnly ? 'AND ' . self::LOW_STOCK_CONDITION : '';
+        $order = $lowStockOnly ? 'p.stock_quantity ASC, p.name ASC' : 'p.created_at DESC, p.id DESC';
         $sql = "
             SELECT
                 p.id,
@@ -30,7 +36,8 @@ final class Product
             INNER JOIN categories c ON c.id = p.category_id
             WHERE p.deleted_at IS NULL
               AND c.deleted_at IS NULL
-            ORDER BY p.created_at DESC, p.id DESC
+              {$filter}
+            ORDER BY {$order}
         ";
 
         return Database::connection()->query($sql)->fetchAll();

@@ -10,7 +10,19 @@
 
 <?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
 
-<?php if (empty($products)): ?>
+<?php if ($lowStockOnly): ?>
+    <p class="filter-active">
+        <strong>Filtre actif :</strong> stock inférieur à <?= (int) $lowStockThreshold ?>.
+        <a class="kpi-link" href="/products">Voir tous les produits</a>
+    </p>
+<?php endif; ?>
+
+<?php if (empty($products) && $lowStockOnly): ?>
+    <div class="empty-state">
+        <h2>Aucun produit en stock bas</h2>
+        <p>Tous les produits ont un stock d'au moins <?= (int) $lowStockThreshold ?>.</p>
+    </div>
+<?php elseif (empty($products)): ?>
     <div class="empty-state">
         <h2>Aucun produit pour le moment</h2>
         <p>Ajoutez des catégories et des produits pour remplir ce catalogue.</p>

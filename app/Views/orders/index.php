@@ -42,6 +42,10 @@
             <input id="to" type="date" name="to" value="<?= htmlspecialchars($filters['to'], ENT_QUOTES, 'UTF-8') ?>">
         </div>
     </div>
+    <label class="filter-check">
+        <input type="checkbox" name="late" value="1" <?= $filters['late'] === '1' ? 'checked' : '' ?>>
+        En retard seulement (validées depuis plus de <?= \App\Models\Order::LATE_AFTER_DAYS ?> jours, pas encore livrées)
+    </label>
     <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort'], ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="direction" value="<?= htmlspecialchars($filters['direction'], ENT_QUOTES, 'UTF-8') ?>">
     <div class="form-actions">

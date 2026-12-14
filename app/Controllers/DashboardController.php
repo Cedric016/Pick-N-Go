@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\View;
 use App\Models\Dashboard;
+use App\Models\Order;
 use App\Models\Product;
 use DateTimeImmutable;
 
@@ -34,6 +35,8 @@ final class DashboardController
             'pending' => Dashboard::pendingCount(),
             'lowStock' => Dashboard::lowStockCount(),
             'lowStockThreshold' => Product::LOW_STOCK_THRESHOLD,
+            'late' => Dashboard::lateCount(),
+            'lateAfterDays' => Order::LATE_AFTER_DAYS,
             'series' => $this->buildSeries(
                 $period['from'],
                 $period['to'],

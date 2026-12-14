@@ -232,6 +232,7 @@ final class OrderController
             'sort' => $sort,
             'direction' => $direction,
             'status' => $status,
+            'late' => ($_GET['late'] ?? '') === '1' ? '1' : '',
             'from' => $from,
             'to' => $to,
             'category_id' => $categoryId === false ? 0 : (int) $categoryId,
@@ -255,6 +256,7 @@ final class OrderController
     {
         return $filters['q'] !== ''
             || $filters['status'] !== ''
+            || $filters['late'] !== ''
             || $filters['from'] !== ''
             || $filters['to'] !== ''
             || $filters['category_id'] > 0;
