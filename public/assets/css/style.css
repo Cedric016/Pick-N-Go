@@ -444,13 +444,14 @@ nav a[aria-current]::after {
     grid-template-columns: 2fr repeat(4, 1fr);
     gap: 14px;
 }
-.filter-form .filter-check {
+.filter-check {
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: 44px;
     margin-top: 14px;
 }
+.filter-check input,
 .filter-form .filter-check input { flex: none; width: 20px; min-height: 20px; height: 20px; accent-color: var(--primary); }
 .search-form label {
     display: block;

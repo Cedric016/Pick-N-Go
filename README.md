@@ -2,7 +2,7 @@
 
 Application web de gestion pour une vente de packs de produits (clients, produits, commandes), réalisée avec PHP, FlightPHP et SQLite.
 
-> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille et les alertes du tableau de bord sont en place ; préférences et perte de connexion restent à faire.
+> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille, les alertes du tableau de bord et les préférences sont en place ; la gestion de la perte de connexion reste à faire.
 
 ## 1. Prérequis
 
@@ -63,6 +63,7 @@ PICK-N-GO/
 │   ├── Config/          # Configuration de l'application
 │   ├── Controllers/     # Contrôleurs HTTP
 │   ├── Core/            # Classes techniques (PDO, vues)
+│   ├── Lang/            # Traductions (en.php)
 │   ├── Models/          # Accès aux données
 │   └── Views/           # Pages PHP
 ├── database/
@@ -105,6 +106,7 @@ PICK-N-GO/
 - `/orders?late=1` : commandes en retard (validées depuis plus de 3 jours, pas encore livrées)
 - `/dashboard` : alertes, chiffres et graphique des ventes (gestionnaire ou administrateur)
 - `/profile` : profil du compte connecté (nom, prénom, e-mail) ; le rôle n'est jamais modifiable ici
+- `/profile/preferences` : enregistrement de la langue (français ou anglais) et des notifications (formulaire POST de la page profil)
 - `/profile/password` : changement de mot de passe (ancien mot de passe obligatoire)
 - `/register` : inscription (compte `utilisateur`)
 - `/login` : connexion ; `/logout` : déconnexion (formulaire POST)
@@ -167,6 +169,13 @@ php scripts/migrate-security-part1.php
 ```
 
 Les comptes existants sont considérés comme vérifiés : la règle ne les bloque pas. Les tables sont créées sans supprimer de données.
+
+Pour une base créée avant l'étape 3 de la partie 2 (préférences), créez la table `user_preferences`. Sans elle, les pages d'un utilisateur connecté renvoient une erreur :
+
+```powershell
+php scripts/migrate-user-preferences.php
+```
+
 ## 5 bis. Premier compte administrateur
 
 Les comptes s'inscrivent sur `/register` et reçoivent le rôle `utilisateur`. Le premier administrateur se crée en ligne de commande :
@@ -189,6 +198,7 @@ Règles en vigueur :
 - **Vérification d'e-mail :** un compte créé par inscription doit confirmer son adresse (lien valable 24 heures). Tant que ce n'est pas fait, la consultation et la gestion du profil restent possibles, mais la création et la modification de clients, produits et commandes sont refusées. Trois renvois maximum par 15 minutes.
 - **Changement d'adresse :** le lien est envoyé à la nouvelle adresse. L'ancienne reste active jusqu'à la confirmation.
 - **Journal :** les connexions échouées, les créations de compte, les suppressions (logiques et définitives), les restaurations, les changements de mot de passe et de rôle sont enregistrés. Aucun mot de passe ni jeton n'est écrit dans le journal.
+- **Notifications de commande :** quand le statut d'une commande change, le compte qui l'a créée et le compte lié au client reçoivent un e-mail simulé, sauf s'ils ont désactivé les notifications dans leur profil ou s'ils ont fait le changement eux-mêmes.
 - **Historique des statuts :** chaque changement de statut d'une commande est enregistré avec son auteur et affiché dans le détail de la commande.
 ## 6. Entités prévues
 
@@ -198,6 +208,7 @@ Règles en vigueur :
 - `products` : catalogue et stock
 - `orders` : commandes
 - `order_lines` : lignes de commande
+- `user_preferences` : langue et notifications de chaque compte
 
 Les clés étrangères sont activées dans PDO. Authentification (inscription, connexion, déconnexion), droits par rôle, gestion des produits avec leurs catégories, commandes avec lignes, tableau de bord, profil et journal sont en place. Limite connue : les listes des produits et des commandes ne sont pas paginées.
 

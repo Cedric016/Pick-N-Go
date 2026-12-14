@@ -1,3 +1,5 @@
+const sendingLabel = document.currentScript?.dataset.sending || 'Envoi en cours…';
+
 // Double envoi et retour visuel : le bouton est désactivé et affiche « Envoi en cours… ».
 document.addEventListener('submit', (event) => {
     const form = event.target;
@@ -5,7 +7,7 @@ document.addEventListener('submit', (event) => {
         const submitButton = form.querySelector('[type="submit"]');
         if (submitButton instanceof HTMLButtonElement) {
             submitButton.dataset.label = submitButton.textContent;
-            submitButton.textContent = 'Envoi en cours…';
+            submitButton.textContent = sendingLabel;
             submitButton.setAttribute('aria-busy', 'true');
             submitButton.disabled = true;
         }

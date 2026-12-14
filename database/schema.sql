@@ -132,3 +132,13 @@ CREATE INDEX IF NOT EXISTS idx_email_tokens_user_id ON email_tokens(user_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_action_date ON audit_logs(action, created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_user_email ON audit_logs(user_email);
 CREATE INDEX IF NOT EXISTS idx_order_status_history_order_id ON order_status_history(order_id);
+
+-- Partie 2 du niveau 3 : préférences de l'utilisateur. Sans ligne, les valeurs par défaut s'appliquent.
+
+CREATE TABLE IF NOT EXISTS user_preferences (
+    user_id INTEGER PRIMARY KEY,
+    language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+    notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1)),
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

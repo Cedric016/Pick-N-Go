@@ -6,6 +6,7 @@ Schéma décrit à partir de `database/schema.sql`. Il n'est pas la source de v�
 erDiagram
     customers ||--o{ orders : "passe"
     customers |o--o| users : "peut être lié à"
+    users ||--o| user_preferences : "règle"
     categories ||--o{ products : "classe"
     products ||--o{ order_lines : "figure dans"
     orders ||--o{ order_lines : "contient"
@@ -20,6 +21,13 @@ erDiagram
         TEXT role "utilisateur, gestionnaire, administrateur"
         INTEGER is_active "0 ou 1"
         TEXT created_at
+        TEXT updated_at
+    }
+
+    user_preferences {
+        INTEGER user_id PK, FK
+        TEXT language "fr ou en"
+        INTEGER notifications_enabled "0 ou 1"
         TEXT updated_at
     }
 
@@ -80,6 +88,7 @@ erDiagram
 | Relation | Comportement à la suppression |
 |---|---|
 | `users.customer_id` → `customers` | `SET NULL` : le compte reste, sans client lié |
+| `user_preferences.user_id` → `users` | `CASCADE` : les préférences disparaissent avec le compte |
 | `products.category_id` → `categories` | `RESTRICT` : une catégorie utilisée ne peut pas être supprimée |
 | `orders.customer_id` → `customers` | `RESTRICT` : un client ayant des commandes ne peut pas être supprimé |
 | `order_lines.order_id` → `orders` | `CASCADE` : supprimer une commande supprime ses lignes |

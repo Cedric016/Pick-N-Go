@@ -16,9 +16,9 @@ $barWidth = $slot * 0.7;
 
 <section class="page-heading order-heading">
     <div>
-        <p class="eyebrow">Pilotage</p>
-        <h1>Tableau de bord</h1>
-        <p>Chiffres calculés à partir des commandes, du <?= $esc($period['from']) ?> au <?= $esc($period['to']) ?>.</p>
+        <p class="eyebrow"><?= te('Pilotage') ?></p>
+        <h1><?= te('Tableau de bord') ?></h1>
+        <p><?= te('Chiffres calculés à partir des commandes, du {from} au {to}.', ['from' => $period['from'], 'to' => $period['to']]) ?></p>
     </div>
 </section>
 
@@ -27,82 +27,82 @@ $barWidth = $slot * 0.7;
 <?php endif; ?>
 
 <section class="dashboard-alerts" aria-labelledby="alerts-title">
-    <h2 id="alerts-title">Alertes</h2>
+    <h2 id="alerts-title"><?= te('Alertes') ?></h2>
     <?php if ($lowStock > 0): ?>
         <div class="notice alert-item">
             <svg class="alert-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg>
             <p>
-                <strong>Stock bas :</strong>
-                <?= (int) $lowStock ?> <?= $lowStock > 1 ? 'produits ont' : 'produit a' ?> un stock inférieur à <?= (int) $lowStockThreshold ?>.
+                <strong><?= te('Stock bas :') ?></strong>
+                <?= te($lowStock > 1 ? '{n} produits ont un stock inférieur à {threshold}.' : '{n} produit a un stock inférieur à {threshold}.', ['n' => $lowStock, 'threshold' => $lowStockThreshold]) ?>
             </p>
-            <a class="kpi-link" href="/products?stock=bas">Voir les produits en stock bas</a>
+            <a class="kpi-link" href="/products?stock=bas"><?= te('Voir les produits en stock bas') ?></a>
         </div>
     <?php endif; ?>
     <?php if ($late > 0): ?>
         <div class="notice alert-item">
             <svg class="alert-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
             <p>
-                <strong>Commandes en retard :</strong>
-                <?= (int) $late ?> <?= $late > 1 ? 'commandes validées' : 'commande validée' ?> depuis plus de <?= (int) $lateAfterDays ?> jours, pas encore <?= $late > 1 ? 'livrées' : 'livrée' ?>.
+                <strong><?= te('Commandes en retard :') ?></strong>
+                <?= te($late > 1 ? '{n} commandes validées depuis plus de {days} jours, pas encore livrées.' : '{n} commande validée depuis plus de {days} jours, pas encore livrée.', ['n' => $late, 'days' => $lateAfterDays]) ?>
             </p>
-            <a class="kpi-link" href="/orders?late=1">Voir les commandes en retard</a>
+            <a class="kpi-link" href="/orders?late=1"><?= te('Voir les commandes en retard') ?></a>
         </div>
     <?php endif; ?>
     <?php if ($lowStock === 0 && $late === 0): ?>
-        <p class="kpi-caption">Aucune alerte pour le moment.</p>
+        <p class="kpi-caption"><?= te('Aucune alerte pour le moment.') ?></p>
     <?php endif; ?>
 </section>
 
 <form class="filter-form" method="get" action="/dashboard">
     <div class="period-grid">
         <div class="form-field">
-            <label for="from">Du</label>
+            <label for="from"><?= te('Du') ?></label>
             <input id="from" type="date" name="from" value="<?= $esc($period['from']) ?>">
         </div>
         <div class="form-field">
-            <label for="to">Au</label>
+            <label for="to"><?= te('Au') ?></label>
             <input id="to" type="date" name="to" value="<?= $esc($period['to']) ?>">
         </div>
         <div class="form-actions">
-            <button class="button" type="submit">Afficher</button>
+            <button class="button" type="submit"><?= te('Afficher') ?></button>
         </div>
     </div>
-    <div class="period-presets" aria-label="Périodes rapides">
+    <div class="period-presets" aria-label="<?= te('Périodes rapides') ?>">
         <?php foreach ($presets as $preset): ?>
-            <a class="button button-secondary" href="/dashboard?from=<?= $esc($preset['from']) ?>&amp;to=<?= $esc($preset['to']) ?>"><?= $esc($preset['label']) ?></a>
+            <a class="button button-secondary" href="/dashboard?from=<?= $esc($preset['from']) ?>&amp;to=<?= $esc($preset['to']) ?>"><?= $esc(t($preset['label'])) ?></a>
         <?php endforeach; ?>
     </div>
 </form>
 
 <section class="kpi-grid">
     <article class="kpi-card">
-        <p class="kpi-label">Commandes du jour</p>
+        <p class="kpi-label"><?= te('Commandes du jour') ?></p>
         <p class="kpi-value"><?= (int) $ordersToday ?></p>
-        <p class="kpi-caption">Créées le <?= $esc($today) ?>, tous statuts.</p>
-        <a class="kpi-link" href="/orders?from=<?= $esc($today) ?>&amp;to=<?= $esc($today) ?>">Voir ces commandes</a>
+        <p class="kpi-caption"><?= te('Créées le {date}, tous statuts.', ['date' => $today]) ?></p>
+        <a class="kpi-link" href="/orders?from=<?= $esc($today) ?>&amp;to=<?= $esc($today) ?>"><?= te('Voir ces commandes') ?></a>
     </article>
 
     <article class="kpi-card">
-        <p class="kpi-label">Chiffre d'affaires</p>
+        <p class="kpi-label"><?= te('Chiffre d\'affaires') ?></p>
         <p class="kpi-value"><?= $esc($money((float) $revenue)) ?></p>
-        <p class="kpi-caption">Commandes validées et livrées sur la période.</p>
+        <p class="kpi-caption"><?= te('Commandes validées et livrées sur la période.') ?></p>
     </article>
 
     <article class="kpi-card">
-        <p class="kpi-label">Commandes en attente</p>
+        <p class="kpi-label"><?= te('Commandes en attente') ?></p>
         <p class="kpi-value"><?= (int) $pending ?></p>
-        <p class="kpi-caption">Validées, pas encore livrées (état actuel).</p>
-        <a class="kpi-link" href="/orders?status=validated">Voir ces commandes</a>
+        <p class="kpi-caption"><?= te('Validées, pas encore livrées (état actuel).') ?></p>
+        <a class="kpi-link" href="/orders?status=validated"><?= te('Voir ces commandes') ?></a>
     </article>
 </section>
 
 <section class="chart-card">
-    <h2>Chiffre d'affaires par jour</h2>
+    <h2><?= te('Chiffre d\'affaires par jour') ?></h2>
 
     <?php if (!$hasRevenue): ?>
-        <p class="kpi-caption">Aucune commande validée ou livrée sur cette période.</p>
+        <p class="kpi-caption"><?= te('Aucune commande validée ou livrée sur cette période.') ?></p>
     <?php else: ?>
-        <svg class="chart" viewBox="0 0 <?= $width ?> 260" role="img" aria-label="Barres du chiffre d'affaires par jour, du <?= $esc($period['from']) ?> au <?= $esc($period['to']) ?>">
+        <svg class="chart" viewBox="0 0 <?= $width ?> 260" role="img" aria-label="<?= te('Barres du chiffre d\'affaires par jour, du {from} au {to}', ['from' => $period['from'], 'to' => $period['to']]) ?>">
             <line class="chart-axis" x1="0" y1="<?= $plotBottom ?>" x2="<?= $width ?>" y2="<?= $plotBottom ?>"></line>
             <?php foreach ($series as $index => $point): ?>
                 <?php
@@ -121,13 +121,13 @@ $barWidth = $slot * 0.7;
     <?php endif; ?>
 
     <details class="chart-details">
-        <summary>Voir les valeurs jour par jour</summary>
+        <summary><?= te('Voir les valeurs jour par jour') ?></summary>
         <div class="table-wrapper">
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Jour</th>
-                        <th>Chiffre d'affaires</th>
+                        <th><?= te('Jour') ?></th>
+                        <th><?= te('Chiffre d\'affaires') ?></th>
                     </tr>
                 </thead>
                 <tbody>

@@ -2,9 +2,9 @@
 // Fil d'Ariane. $breadcrumbs = [[libellé, url ou null], ...] : le dernier élément (page courante) n'a pas de lien.
 $esc = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 ?>
-<nav class="breadcrumb" aria-label="Fil d'Ariane">
+<nav class="breadcrumb" aria-label="<?= te('Fil d\'Ariane') ?>">
     <ol>
-        <li><a href="/">Accueil</a></li>
+        <li><a href="/"><?= te('Accueil') ?></a></li>
         <?php foreach ($breadcrumbs as [$label, $url]): ?>
             <li>
                 <?php if ($url !== null): ?>

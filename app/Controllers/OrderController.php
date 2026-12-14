@@ -7,6 +7,8 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\FormState;
+use App\Core\Lang;
+use App\Core\OrderMails;
 use App\Core\View;
 use App\Models\Customer;
 use App\Models\Category;
@@ -41,7 +43,7 @@ final class OrderController
         $order = $this->findAccessibleOrder($id);
 
         View::render('orders/show', [
-            'title' => 'Commande ' . $order['order_number'],
+            'title' => Lang::get('Commande') . ' ' . $order['order_number'],
             'order' => $order,
             'history' => Order::history((int) $order['id']),
             'canManage' => Auth::hasRole(...self::WRITERS),
@@ -174,6 +176,7 @@ final class OrderController
             $this->redirectWithError('/orders/' . $order['id'], 'Ce changement de statut n’est pas autorisé.');
         }
 
+        OrderMails::statusChanged((int) $order['id'], (string) $order['order_number'], $status, (int) Auth::user()['id']);
         $this->redirectWithFlash('/orders/' . $order['id'], 'Le statut de la commande a été mis à jour.');
     }
 

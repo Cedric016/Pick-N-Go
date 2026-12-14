@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\Lang;
 use App\Core\View;
 use App\Models\AuditLog;
 use App\Models\Trash;
@@ -54,7 +55,7 @@ final class TrashController
             $this->log($type . '_restored', $type, (int) $item['id']);
         }
 
-        $this->redirect('success', Trash::TYPES[$type] . ' restauré : ' . $item['label'] . '.');
+        $this->redirect('success', Lang::get('{type} restauré : {name}.', ['type' => Lang::get(Trash::TYPES[$type]), 'name' => $item['label']]));
     }
 
     public function confirmPurge(string $type, string $id): void
@@ -83,7 +84,7 @@ final class TrashController
             $this->log($type . '_purged', $type, (int) $item['id']);
         }
 
-        $this->redirect('success', Trash::TYPES[$type] . ' supprimé définitivement.');
+        $this->redirect('success', Lang::get('{type} supprimé définitivement.', ['type' => Lang::get(Trash::TYPES[$type])]));
     }
 
     private function findItem(string $type, string $id): array

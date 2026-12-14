@@ -6,6 +6,8 @@ namespace App\Core;
 
 use RuntimeException;
 
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'helpers.php';
+
 final class View
 {
     public static function render(string $view, array $data = []): void

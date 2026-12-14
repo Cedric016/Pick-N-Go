@@ -9,7 +9,7 @@ $flashIsError = is_array($flashMessage) && ($flashMessage['type'] ?? 'success') 
 ?>
 <?php if (is_array($flashMessage) && ($flashMessage['message'] ?? '') !== ''): ?>
     <div class="notice <?= $flashIsError ? 'error-notice' : 'success-notice' ?>" role="<?= $flashIsError ? 'alert' : 'status' ?>">
-        <strong><?= $flashIsError ? 'Erreur :' : 'Succès :' ?></strong>
-        <?= htmlspecialchars((string) $flashMessage['message'], ENT_QUOTES, 'UTF-8') ?>
+        <strong><?= $flashIsError ? t('Erreur :') : t('Succès :') ?></strong>
+        <?= htmlspecialchars(t((string) $flashMessage['message']), ENT_QUOTES, 'UTF-8') ?>
     </div>
 <?php endif; ?>

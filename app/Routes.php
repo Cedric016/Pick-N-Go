@@ -51,6 +51,7 @@ Flight::route('GET /dashboard', [new DashboardController(), 'index']);
 
 Flight::route('GET /profile', [new ProfileController(), 'show']);
 Flight::route('POST /profile', [new ProfileController(), 'update']);
+Flight::route('POST /profile/preferences', [new ProfileController(), 'updatePreferences']);
 Flight::route('POST /profile/password', [new ProfileController(), 'changePassword']);
 
 Flight::route('GET /login', [new AuthController(), 'showLogin']);

@@ -8,9 +8,11 @@ use App\Core\AccountMails;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\FormState;
+use App\Core\Lang;
 use App\Core\View;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Models\UserPreference;
 use RuntimeException;
 
 final class ProfileController
@@ -100,6 +102,24 @@ final class ProfileController
         );
     }
 
+    public function updatePreferences(): void
+    {
+        Auth::requireRole(...self::MEMBERS);
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            $this->redirectWithFlash('/profile', 'error', 'Jeton de sécurité invalide. Veuillez réessayer.');
+        }
+
+        $language = $_POST['language'] ?? null;
+        if (!is_string($language) || !isset(Lang::AVAILABLE[$language])) {
+            $this->redirectWithFlash('/profile', 'error', 'Choisissez une langue proposée dans la liste.');
+        }
+
+        // Une case non cochée n'est pas envoyée par le navigateur : son absence désactive les notifications.
+        UserPreference::save((int) Auth::user()['id'], $language, ($_POST['notifications'] ?? '') === '1');
+        $this->redirectWithFlash('/profile', 'success', 'Vos préférences ont été enregistrées.');
+    }
+
     public function changePassword(): void
     {
         Auth::requireRole(...self::MEMBERS);
@@ -167,6 +187,7 @@ final class ProfileController
             'role' => $user['role'],
             'emailVerified' => $user['email_verified_at'] !== null,
             'pendingEmail' => $user['pending_email'] ?? null,
+            'preferences' => UserPreference::forUser((int) $user['id']),
             'profile' => $profile,
             'profileErrors' => $profileErrors,
             'passwordErrors' => $passwordErrors,

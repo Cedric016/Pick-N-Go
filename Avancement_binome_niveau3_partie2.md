@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 2026-12-14 |
 | 2 | Alertes du tableau de bord | Terminé | 2026-12-14 |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 3 | Préférences de l'utilisateur | Terminé | 2026-12-14 |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
@@ -76,11 +76,11 @@ Proposition, à valider par le binôme : non. La corbeille sert à rattraper une
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-14 | … |
-| Alerte de commandes en retard | [x] | 2026-12-14 | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-14 | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-14 | … |
-| Calcul des alertes réalisé côté base de données | [x] | 2026-12-14 | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-14 | 4209 |
+| Alerte de commandes en retard | [x] | 2026-12-14 | 4209 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-14 | 4209 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-14 | 4209 |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-14 | 4209 |
 
 **Définitions retenues :**
 
@@ -123,15 +123,31 @@ WHERE o.status = 'validated'
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-14 | 4209 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-14 | 4209 |
+| Activation et désactivation des notifications | [x] | 2026-12-14 | 4209 |
+| Préférences enregistrées côté serveur | [x] | 2026-12-14 | 4209 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-14 | 4209 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Un fichier de langue, `app/Lang/en.php` : un tableau PHP « texte français => texte anglais ». Le français écrit dans les vues sert de clé, avec la fonction `te('Enregistrer')`.
+
+- Les vues restent lisibles et le français n'est pas écrit deux fois.
+- Si une traduction manque, le texte français s'affiche au lieu d'une erreur ou d'un code.
+- Les textes ne changent pas pendant l'utilisation : un fichier versionné dans Git suffit, sans table en base.
+- Inconvénient : modifier un texte français dans une vue oblige à modifier aussi sa clé dans `en.php`.
+
+**Règles retenues (à valider par le binôme) :**
+
+- **Table `user_preferences` :** une ligne par compte (`user_id` est la clé primaire), avec `language` (`fr` ou `en`) et `notifications_enabled` (0 ou 1). Un compte sans ligne a les valeurs par défaut : français et notifications actives. La ligne disparaît avec le compte (`ON DELETE CASCADE`).
+- **Enregistrement :** formulaire « Préférences » de la page `/profile`. La préférence est lue en base à chaque requête et n'est pas gardée dans un cookie, donc elle suit le compte d'un navigateur à l'autre.
+- **Notifications :** un e-mail (simulé, dans `storage/mails/`) est envoyé quand le statut d'une commande change, dans la langue du destinataire. Il est destiné au compte qui a créé la commande et au compte lié au client, mais pas à la personne qui fait le changement. Les e-mails de sécurité (mot de passe, vérification d'adresse) sont toujours envoyés.
+- **Visiteur non connecté :** l'interface est en français, car la préférence appartient à un compte.
+
+**Non traduit en anglais :** les pages de connexion et d'inscription, les pages de l'administrateur (journal et rôles), les messages d'erreur détaillés des champs, quelques messages rares et les données saisies (noms et descriptions des produits, catégories).
+
+**Tests réalisés (2026-12-14, script HTTP sur une copie du projet) :** 19 contrôles réussis : textes français identiques à la version précédente sur 30 pages, pages en anglais, jeton CSRF faux et langue inconnue refusés, anglais retrouvé après déconnexion puis connexion dans une seconde session sans cookie commun, autre compte resté en français, notification reçue, coupée ou non envoyée selon la préférence, e-mail de sécurité toujours envoyé. Migration d'une base existante et création d'une base neuve vérifiées.
 
 ---
 
@@ -198,6 +214,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 1 | Claude (Claude Code) | Ajouter la corbeille : liste, restauration, suppression définitive, journal | 33 contrôles dans Chrome sur une base neuve, puis nouveau passage des 42 contrôles précédents | L'ancien écran « clients supprimés » est remplacé par la corbeille. Règles et droits à valider par le binôme |
 | 2 | Claude (Claude Code) | Ajouter les alertes de stock bas et de commandes en retard, avec icône, texte et lien vers la liste filtrée | Tests des seuils, des exclusions et des droits sur une base neuve, captures d'écran | Seuil de 10 et délai de 3 jours proposés par l'IA, à valider par le binôme |
+| 3 | Claude (Claude Code) | Ajouter les préférences : langue français ou anglais, notifications, enregistrement en base | 19 contrôles par script, dont la comparaison des textes français avant et après sur 30 pages | Traductions anglaises et règle d'envoi des notifications proposées par l'IA, à relire par le binôme |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -217,6 +234,7 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 | 2026-12-14 | … | Étape 1 : corbeille et restauration | Étapes 2 à 6 ; validation des règles de l'étape 1 par le binôme | … |
 | 2026-12-14 | … | Étape 2 : alertes du tableau de bord | Étapes 3 à 6 ; validation du seuil et du délai par le binôme | … |
+| 2026-12-14 | … | Étape 3 : préférences de l'utilisateur | Étapes 4 à 6 ; relecture des traductions par le binôme | … |
 
 ---
 
@@ -225,7 +243,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 2 (ETU 2) | Étape 2 : alertes du tableau de bord ; étape 3 : préférences de l'utilisateur |
 
 ---
 

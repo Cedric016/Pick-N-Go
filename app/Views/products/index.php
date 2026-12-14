@@ -1,10 +1,10 @@
 <section class="page-heading product-heading">
     <div>
-        <h1>Catalogue des produits</h1>
-        <p>Les produits actifs avec leur catégorie.</p>
+        <h1><?= te('Catalogue des produits') ?></h1>
+        <p><?= te('Les produits actifs avec leur catégorie.') ?></p>
     </div>
     <?php if (!empty($canWrite)): ?>
-        <a class="button" href="/products/create">Ajouter un produit</a>
+        <a class="button" href="/products/create"><?= te('Ajouter un produit') ?></a>
     <?php endif; ?>
 </section>
 
@@ -12,22 +12,22 @@
 
 <?php if ($lowStockOnly): ?>
     <p class="filter-active">
-        <strong>Filtre actif :</strong> stock inférieur à <?= (int) $lowStockThreshold ?>.
-        <a class="kpi-link" href="/products">Voir tous les produits</a>
+        <strong><?= te('Filtre actif :') ?></strong> <?= te('stock inférieur à {threshold}.', ['threshold' => $lowStockThreshold]) ?>
+        <a class="kpi-link" href="/products"><?= te('Voir tous les produits') ?></a>
     </p>
 <?php endif; ?>
 
 <?php if (empty($products) && $lowStockOnly): ?>
     <div class="empty-state">
-        <h2>Aucun produit en stock bas</h2>
-        <p>Tous les produits ont un stock d'au moins <?= (int) $lowStockThreshold ?>.</p>
+        <h2><?= te('Aucun produit en stock bas') ?></h2>
+        <p><?= te('Tous les produits ont un stock d\'au moins {threshold}.', ['threshold' => $lowStockThreshold]) ?></p>
     </div>
 <?php elseif (empty($products)): ?>
     <div class="empty-state">
-        <h2>Aucun produit pour le moment</h2>
-        <p>Ajoutez des catégories et des produits pour remplir ce catalogue.</p>
+        <h2><?= te('Aucun produit pour le moment') ?></h2>
+        <p><?= te('Ajoutez des catégories et des produits pour remplir ce catalogue.') ?></p>
         <?php if (!empty($canWrite)): ?>
-            <a class="button" href="/products/create">Ajouter le premier produit</a>
+            <a class="button" href="/products/create"><?= te('Ajouter le premier produit') ?></a>
         <?php endif; ?>
     </div>
 <?php else: ?>
@@ -46,7 +46,7 @@
                 <p><?= htmlspecialchars($product['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
                 <div class="product-meta">
                     <strong><?= number_format((float) $product['price'], 0, ',', ' ') ?> Ar</strong>
-                    <span>Stock : <?= (int) $product['stock_quantity'] ?></span>
+                    <span><?= te('Stock : {n}', ['n' => (int) $product['stock_quantity']]) ?></span>
                 </div>
             </article>
         <?php endforeach; ?>
