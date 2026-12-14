@@ -44,6 +44,27 @@ final class Auth
         session_regenerate_id(true);
     }
 
+    /**
+     * Bloque les modifications (clients, produits, commandes) tant que l'adresse n'est pas vérifiée.
+     * La consultation et la gestion du profil restent possibles.
+     */
+    public static function requireVerified(): void
+    {
+        $sessionUser = self::user();
+        $current = $sessionUser !== null ? User::findActiveById((int) $sessionUser['id']) : null;
+
+        if ($current !== null && $current['email_verified_at'] !== null) {
+            return;
+        }
+
+        $_SESSION['flash'] = [
+            'type' => 'error',
+            'message' => 'Vérifiez votre adresse e-mail avant de modifier des données. Le lien de vérification se trouve dans la section « Adresse e-mail » de votre profil.',
+        ];
+        header('Location: /profile');
+        exit;
+    }
+
     public static function hasRole(string ...$roles): bool
     {
         $user = self::user();

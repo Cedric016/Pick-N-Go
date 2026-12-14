@@ -103,6 +103,12 @@ PICK-N-GO/
 - `/customers/{id}` : détail d'un client (connexion requise)
 - `/customers/{id}/edit` : modification d'un client (connexion requise)
 - `/customers/{id}/delete` : confirmation puis suppression logique d'un client (gestionnaire ou administrateur) ; suppression définitive réservée à l'administrateur, bloquée si le client a des commandes
+- `/password/forgot` : demande de réinitialisation du mot de passe (message identique que le compte existe ou non)
+- `/password/reset/{jeton}` : nouveau mot de passe, avec un lien valable 30 minutes et à usage unique
+- `/verify/{jeton}` : confirmation d'une adresse e-mail (première vérification ou nouvelle adresse)
+- `/verify/resend` : renvoi du lien de vérification (connexion requise)
+- `/admin/journal` : journal des actions sensibles, avec filtres par action, utilisateur et date (administrateur)
+- `/admin/utilisateurs` : gestion des rôles (administrateur ; on ne modifie pas son propre rôle)
 - `/health` : vérification simple de l'application
 
 ## 5. Base de données
@@ -143,6 +149,13 @@ php scripts/migrate-product-catalog.php
 
 Ce script ne modifie ni les prix ni les stocks déjà saisis, ne supprime aucune donnée et peut être relancé sans effet supplémentaire.
 
+Pour une base créée avant la partie 1 du niveau 3 (mot de passe oublié, vérification d'e-mail, journal, historique des statuts), lancez :
+
+```powershell
+php scripts/migrate-security-part1.php
+```
+
+Les comptes existants sont considérés comme vérifiés : la règle ne les bloque pas. Les tables sont créées sans supprimer de données.
 ## 5 bis. Premier compte administrateur
 
 Les comptes s'inscrivent sur `/register` et reçoivent le rôle `utilisateur`. Le premier administrateur se crée en ligne de commande :
@@ -153,6 +166,17 @@ php scripts/create-admin.php
 
 Le script demande l'e-mail puis le mot de passe (8 à 72 caractères). Attention : le mot de passe s'affiche pendant la saisie. Ne pas le taper devant un tiers.
 
+## 5 ter. E-mails simulés, vérification et journal
+
+Aucun e-mail n'est réellement envoyé. Chaque message est écrit dans `storage/mails/` (un fichier par message) : ouvrez-le pour récupérer le lien. Ce dossier contient des liens valables et n'est jamais versionné.
+
+Règles en vigueur :
+
+- **Mot de passe oublié :** le lien est valable 30 minutes et ne sert qu'une fois. Une nouvelle demande invalide les liens précédents. Trois demandes maximum par adresse sur 15 minutes ; au-delà, rien n'est envoyé. La réponse est identique dans tous les cas.
+- **Vérification d'e-mail :** un compte créé par inscription doit confirmer son adresse (lien valable 24 heures). Tant que ce n'est pas fait, la consultation et la gestion du profil restent possibles, mais la création et la modification de clients, produits et commandes sont refusées. Trois renvois maximum par 15 minutes.
+- **Changement d'adresse :** le lien est envoyé à la nouvelle adresse. L'ancienne reste active jusqu'à la confirmation.
+- **Journal :** les connexions échouées, les créations de compte, les suppressions (logiques et définitives), les changements de mot de passe et de rôle sont enregistrés. Aucun mot de passe ni jeton n'est écrit dans le journal.
+- **Historique des statuts :** chaque changement de statut d'une commande est enregistré avec son auteur et affiché dans le détail de la commande.
 ## 6. Entités prévues
 
 - `users` : comptes et rôles

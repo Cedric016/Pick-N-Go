@@ -43,6 +43,7 @@ final class OrderController
         View::render('orders/show', [
             'title' => 'Commande ' . $order['order_number'],
             'order' => $order,
+            'history' => Order::history((int) $order['id']),
             'canManage' => Auth::hasRole(...self::WRITERS),
             'flash' => $this->consumeFlash(),
         ]);
@@ -77,6 +78,7 @@ final class OrderController
     public function store(): void
     {
         Auth::requireRole(...self::READERS);
+        Auth::requireVerified();
         $canManage = Auth::hasRole(...self::WRITERS);
         $ownCustomerId = $this->customerIdForCurrentUser();
 
@@ -103,7 +105,7 @@ final class OrderController
             FormState::redirect('order', '/orders/create', ['customer_id' => $customerId, 'lines' => $lines['rows']], $errors);
         }
 
-        $id = Order::create((int) $customerId, $lines['values']);
+        $id = Order::create((int) $customerId, $lines['values'], (int) Auth::user()['id']);
         $this->redirectWithFlash('/orders/' . $id, 'La commande a été créée avec succès.');
     }
 
@@ -135,6 +137,7 @@ final class OrderController
     public function update(string $id): void
     {
         Auth::requireRole(...self::READERS);
+        Auth::requireVerified();
         $order = $this->findAccessibleOrder($id);
 
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
@@ -159,6 +162,7 @@ final class OrderController
     public function changeStatus(string $id): void
     {
         Auth::requireRole(...self::WRITERS);
+        Auth::requireVerified();
         $order = $this->findAccessibleOrder($id);
 
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
@@ -166,7 +170,7 @@ final class OrderController
         }
 
         $status = (string) ($_POST['status'] ?? '');
-        if (!Order::setStatus((int) $order['id'], $status)) {
+        if (!Order::setStatus((int) $order['id'], $status, (int) Auth::user()['id'])) {
             $this->redirectWithError('/orders/' . $order['id'], 'Ce changement de statut n’est pas autorisé.');
         }
 

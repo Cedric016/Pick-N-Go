@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\AccountMails;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\FormState;
 use App\Core\View;
+use App\Models\AuditLog;
 use App\Models\User;
 
 final class AuthController
@@ -41,6 +43,8 @@ final class AuthController
             && (int) $user['is_active'] === 1;
 
         if (!$valid) {
+            // Le mot de passe n'est jamais journalisé : seule la tentative (e-mail saisi) l'est.
+            AuditLog::record('login_failed', $user['id'] ?? null, mb_strtolower($email));
             // Message volontairement générique : on ne révèle pas si l'e-mail existe.
             FormState::redirect('login', '/login', ['email' => $email], ['form' => 'E-mail ou mot de passe incorrect.']);
         }
@@ -94,9 +98,11 @@ final class AuthController
         }
 
         // Inscription publique : le rôle est toujours « utilisateur ». Le formulaire ne peut pas le choisir.
-        User::create($email, password_hash($password, PASSWORD_DEFAULT), Auth::ROLE_USER);
+        $userId = User::create($email, password_hash($password, PASSWORD_DEFAULT), Auth::ROLE_USER);
+        AuditLog::record('account_created', $userId, $email, 'user', $userId);
+        AccountMails::sendVerification(User::findAnyById($userId));
 
-        $_SESSION['flash'] = 'Votre compte a été créé. Vous pouvez maintenant vous connecter.';
+        $_SESSION['flash'] = 'Votre compte a été créé. Un lien de confirmation vous a été envoyé : confirmez votre adresse pour modifier des données. Vous pouvez dès maintenant vous connecter.';
         header('Location: /login');
         exit;
     }

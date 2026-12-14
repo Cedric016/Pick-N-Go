@@ -13,7 +13,8 @@ final class User
     public static function findByEmail(string $email): ?array
     {
         $statement = Database::connection()->prepare(
-            'SELECT id, customer_id, email, password_hash, role, is_active FROM users WHERE email = :email'
+            'SELECT id, customer_id, email, password_hash, role, is_active, email_verified_at, pending_email
+             FROM users WHERE email = :email'
         );
         $statement->execute(['email' => $email]);
         $user = $statement->fetch();
@@ -25,7 +26,7 @@ final class User
     public static function findActiveById(int $id): ?array
     {
         $statement = Database::connection()->prepare(
-            'SELECT id, customer_id, email, role FROM users WHERE id = :id AND is_active = 1'
+            'SELECT id, customer_id, email, role, email_verified_at FROM users WHERE id = :id AND is_active = 1'
         );
         $statement->execute(['id' => $id]);
         $user = $statement->fetch();
@@ -53,7 +54,7 @@ final class User
     public static function findById(int $id): ?array
     {
         $statement = Database::connection()->prepare(
-            'SELECT id, customer_id, email, password_hash, role, first_name, last_name
+            'SELECT id, customer_id, email, password_hash, role, first_name, last_name, email_verified_at, pending_email
              FROM users WHERE id = :id AND is_active = 1'
         );
         $statement->execute(['id' => $id]);
@@ -90,6 +91,58 @@ final class User
         );
 
         return $statement->execute(['id' => $id, 'password_hash' => $passwordHash]);
+    }
+
+    /** Compte sans filtre d'activité, pour les jetons et l'administration. */
+    public static function findAnyById(int $id): ?array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT id, customer_id, email, password_hash, role, is_active, first_name, last_name,
+                    email_verified_at, pending_email
+             FROM users WHERE id = :id'
+        );
+        $statement->execute(['id' => $id]);
+        $user = $statement->fetch();
+
+        return $user === false ? null : $user;
+    }
+
+    /** Tous les comptes, pour la gestion des rôles (administrateur). */
+    public static function listAll(): array
+    {
+        return Database::connection()->query(
+            'SELECT id, email, first_name, last_name, role, is_active, email_verified_at
+             FROM users ORDER BY email ASC'
+        )->fetchAll();
+    }
+
+    /** Adresse confirmée : elle remplace l'ancienne et la demande de changement en attente est close. */
+    public static function markEmailVerified(int $id, string $email): void
+    {
+        Database::connection()->prepare(
+            'UPDATE users
+             SET email = :email, email_verified_at = CURRENT_TIMESTAMP, pending_email = NULL,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id'
+        )->execute(['email' => $email, 'id' => $id]);
+    }
+
+    public static function setPendingEmail(int $id, ?string $email): void
+    {
+        Database::connection()->prepare(
+            'UPDATE users SET pending_email = :email, updated_at = CURRENT_TIMESTAMP WHERE id = :id'
+        )->execute(['email' => $email, 'id' => $id]);
+    }
+
+    public static function setRole(int $id, string $role): void
+    {
+        if (!in_array($role, Auth::ROLES, true)) {
+            throw new InvalidArgumentException('Rôle inconnu : ' . $role);
+        }
+
+        Database::connection()->prepare(
+            'UPDATE users SET role = :role, updated_at = CURRENT_TIMESTAMP WHERE id = :id'
+        )->execute(['role' => $role, 'id' => $id]);
     }
 
     /**

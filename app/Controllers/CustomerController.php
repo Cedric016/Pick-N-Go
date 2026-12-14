@@ -73,6 +73,7 @@ final class CustomerController
     public function store(): void
     {
         Auth::requireRole(...self::WRITERS);
+        Auth::requireVerified();
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
             $this->redirectWithError('/customers/create', 'Jeton de sécurité invalide. Veuillez réessayer.');
         }
@@ -105,6 +106,7 @@ final class CustomerController
     public function update(string $id): void
     {
         Auth::requireRole(...self::WRITERS);
+        Auth::requireVerified();
         $customer = $this->findCustomer($id);
 
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
@@ -137,6 +139,7 @@ final class CustomerController
     public function destroy(string $id): void
     {
         Auth::requireRole(...self::DELETERS);
+        Auth::requireVerified();
         $customer = $this->findCustomer($id);
 
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
@@ -144,12 +147,14 @@ final class CustomerController
         }
 
         Customer::softDelete((int) $customer['id']);
+        \App\Models\AuditLog::record('customer_deleted', (int) Auth::user()['id'], (string) Auth::user()['email'], 'customer', (int) $customer['id']);
         $this->redirectWithFlash('/customers', 'Le client a été supprimé.');
     }
 
     public function purge(string $id): void
     {
         Auth::requireRole(...self::PURGERS);
+        Auth::requireVerified();
         $customer = $this->findCustomer($id, true);
         $customerPath = '/customers/' . $customer['id'] . '/delete';
 
@@ -162,6 +167,7 @@ final class CustomerController
         }
 
         Customer::purge((int) $customer['id']);
+        \App\Models\AuditLog::record('customer_purged', (int) Auth::user()['id'], (string) Auth::user()['email'], 'customer', (int) $customer['id']);
         $this->redirectWithFlash('/customers', 'Le client a été supprimé définitivement.');
     }
 

@@ -34,6 +34,10 @@ $navCurrent = static function (string $href) use ($currentPath): string {
                     <?php if (\App\Core\Auth::hasRole(\App\Core\Auth::ROLE_MANAGER, \App\Core\Auth::ROLE_ADMIN)): ?>
                         <a href="/dashboard"<?= $navCurrent("/dashboard") ?>>Tableau de bord</a>
                     <?php endif; ?>
+                    <?php if (\App\Core\Auth::hasRole(\App\Core\Auth::ROLE_ADMIN)): ?>
+                        <a href="/admin/journal"<?= $navCurrent("/admin/journal") ?>>Journal</a>
+                        <a href="/admin/utilisateurs"<?= $navCurrent("/admin/utilisateurs") ?>>Rôles</a>
+                    <?php endif; ?>
                     <span class="nav-user"><?= htmlspecialchars(\App\Core\Auth::user()['email'], ENT_QUOTES, 'UTF-8') ?></span>
                     <form class="nav-logout" method="post" action="/logout">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">

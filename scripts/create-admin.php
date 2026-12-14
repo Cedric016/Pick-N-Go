@@ -15,6 +15,7 @@ require $root . '/vendor/autoload.php';
 require $root . '/app/Config/config.php';
 
 use App\Core\Auth;
+use App\Core\Database;
 use App\Models\User;
 
 const PASSWORD_MIN = 8;
@@ -41,6 +42,8 @@ if (strlen($password) < PASSWORD_MIN || strlen($password) > PASSWORD_MAX_BYTES) 
     exit(1);
 }
 
-User::create($email, password_hash($password, PASSWORD_DEFAULT), Auth::ROLE_ADMIN);
+$adminId = User::create($email, password_hash($password, PASSWORD_DEFAULT), Auth::ROLE_ADMIN);
+// Le compte administrateur est créé en ligne de commande : son adresse est considérée comme vérifiée.
+Database::connection()->prepare('UPDATE users SET email_verified_at = CURRENT_TIMESTAMP WHERE id = :id')->execute(['id' => $adminId]);
 
 echo "Administrateur créé : {$email}\n";

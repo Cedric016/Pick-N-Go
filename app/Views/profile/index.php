@@ -8,6 +8,22 @@
 
 <?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'flash.php'; ?>
 
+<section class="confirm-card" aria-labelledby="email-status-title">
+    <h2 id="email-status-title">Adresse e-mail</h2>
+    <?php if (!empty($emailVerified)): ?>
+        <p>Votre adresse est vérifiée. Vous pouvez modifier des données (clients, produits, commandes).</p>
+    <?php else: ?>
+        <p>Votre adresse n’est pas encore vérifiée. Vous pouvez consulter le catalogue et votre profil, mais pas modifier de données.</p>
+        <form method="post" action="/verify/resend">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+            <button class="button button-secondary" type="submit">Renvoyer le lien de vérification</button>
+        </form>
+    <?php endif; ?>
+    <?php if (!empty($pendingEmail)): ?>
+        <p>Changement en attente : un lien de confirmation a été envoyé à <strong><?= htmlspecialchars($pendingEmail, ENT_QUOTES, 'UTF-8') ?></strong>. Votre adresse actuelle reste active jusqu’à cette confirmation.</p>
+    <?php endif; ?>
+</section>
+
 <form class="form-card" method="post" action="/profile">
     <h2>Informations du compte</h2>
 

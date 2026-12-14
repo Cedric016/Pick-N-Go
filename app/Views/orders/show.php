@@ -33,6 +33,26 @@
     </table>
 </div>
 
+<section class="detail-card" aria-labelledby="history-title">
+    <h2 id="history-title">Historique des statuts</h2>
+    <?php if (empty($history)): ?>
+        <p>Aucun changement enregistré pour cette commande. Les commandes créées avant la mise en place de l’historique n’ont pas de trace.</p>
+    <?php else: ?>
+        <ol class="history-list">
+            <?php foreach ($history as $entry): ?>
+                <li>
+                    <time datetime="<?= htmlspecialchars((string) $entry['created_at'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $entry['created_at'], ENT_QUOTES, 'UTF-8') ?></time>
+                    —
+                    <?= $entry['old_status'] === null
+                        ? 'Création : ' . htmlspecialchars(\App\Models\Order::STATUS_LABELS[$entry['new_status']] ?? $entry['new_status'], ENT_QUOTES, 'UTF-8')
+                        : htmlspecialchars((\App\Models\Order::STATUS_LABELS[$entry['old_status']] ?? $entry['old_status']) . ' → ' . (\App\Models\Order::STATUS_LABELS[$entry['new_status']] ?? $entry['new_status']), ENT_QUOTES, 'UTF-8') ?>
+                    <?= $entry['user_email'] !== null ? '(par ' . htmlspecialchars($entry['user_email'], ENT_QUOTES, 'UTF-8') . ')' : '' ?>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+    <?php endif; ?>
+</section>
+
 <?php if (!empty($canManage)): ?>
     <form class="form-card status-form" method="post" action="/orders/<?= (int) $order['id'] ?>/status">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">

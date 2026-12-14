@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AdminController;
 use App\Controllers\AuthController;
+use App\Controllers\EmailVerificationController;
+use App\Controllers\PasswordResetController;
 use App\Controllers\CustomerController;
 use App\Controllers\DashboardController;
 use App\Controllers\HomeController;
@@ -49,6 +52,18 @@ Flight::route('POST /login', [new AuthController(), 'login']);
 Flight::route('GET /register', [new AuthController(), 'showRegister']);
 Flight::route('POST /register', [new AuthController(), 'register']);
 Flight::route('POST /logout', [new AuthController(), 'logout']);
+
+Flight::route('GET /password/forgot', [new PasswordResetController(), 'showForgot']);
+Flight::route('POST /password/forgot', [new PasswordResetController(), 'sendLink']);
+Flight::route('GET /password/reset/@token', [new PasswordResetController(), 'showReset']);
+Flight::route('POST /password/reset/@token', [new PasswordResetController(), 'reset']);
+
+Flight::route('GET /verify/@token', [new EmailVerificationController(), 'verify']);
+Flight::route('POST /verify/resend', [new EmailVerificationController(), 'resend']);
+
+Flight::route('GET /admin/journal', [new AdminController(), 'journal']);
+Flight::route('GET /admin/utilisateurs', [new AdminController(), 'users']);
+Flight::route('POST /admin/utilisateurs/@id/role', [new AdminController(), 'changeRole']);
 
 Flight::route('GET /health', function (): void {
     Flight::json([

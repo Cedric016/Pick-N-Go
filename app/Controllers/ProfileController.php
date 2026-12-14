@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\AccountMails;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\FormState;
 use App\Core\View;
+use App\Models\AuditLog;
 use App\Models\User;
 use RuntimeException;
 
@@ -74,15 +76,28 @@ final class ProfileController
             FormState::redirect('profile', '/profile', $values, $errors);
         }
 
+        // L'adresse actuelle reste en place : la nouvelle n'est remplacée qu'après confirmation par lien.
         User::updateProfile(
             (int) $user['id'],
             $values['first_name'] !== '' ? $values['first_name'] : null,
             $values['last_name'] !== '' ? $values['last_name'] : null,
-            $values['email']
+            (string) $user['email']
         );
-        $_SESSION['user']['email'] = $values['email'];
 
-        $this->redirectWithFlash('/profile', 'success', 'Votre profil a été mis à jour.');
+        if ($values['email'] === $user['email']) {
+            $this->redirectWithFlash('/profile', 'success', 'Votre profil a été mis à jour.');
+        }
+
+        if (!AccountMails::sendEmailChange($user, $values['email'])) {
+            $this->redirectWithFlash('/profile', 'error', 'Trop de demandes de changement d’adresse. Réessayez dans 15 minutes.');
+        }
+
+        User::setPendingEmail((int) $user['id'], $values['email']);
+        $this->redirectWithFlash(
+            '/profile',
+            'success',
+            'Votre profil a été mis à jour. Un lien de confirmation a été envoyé à la nouvelle adresse : votre adresse actuelle reste active jusqu’à cette confirmation.'
+        );
     }
 
     public function changePassword(): void
@@ -120,6 +135,7 @@ final class ProfileController
         }
 
         User::updatePassword((int) $user['id'], password_hash($new, PASSWORD_DEFAULT));
+        AuditLog::record('password_changed', (int) $user['id'], (string) $user['email'], 'user', (int) $user['id']);
 
         $this->redirectWithFlash('/profile', 'success', 'Votre mot de passe a été modifié.');
     }
@@ -149,6 +165,8 @@ final class ProfileController
         View::render('profile/index', [
             'title' => 'Mon profil',
             'role' => $user['role'],
+            'emailVerified' => $user['email_verified_at'] !== null,
+            'pendingEmail' => $user['pending_email'] ?? null,
             'profile' => $profile,
             'profileErrors' => $profileErrors,
             'passwordErrors' => $passwordErrors,

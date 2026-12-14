@@ -62,6 +62,7 @@ final class ProductController
     public function store(): void
     {
         Auth::requireRole(...self::WRITERS);
+        Auth::requireVerified();
 
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
             $this->redirectWithError('/products/create', 'Jeton de sécurité invalide. Veuillez réessayer.');
@@ -96,6 +97,7 @@ final class ProductController
     public function update(string $id): void
     {
         Auth::requireRole(...self::WRITERS);
+        Auth::requireVerified();
         $product = $this->findProduct($id);
 
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
@@ -128,6 +130,7 @@ final class ProductController
     public function destroy(string $id): void
     {
         Auth::requireRole(...self::DELETERS);
+        Auth::requireVerified();
         $product = $this->findProduct($id);
         $deletePath = '/products/' . $product['id'] . '/delete';
 
@@ -136,12 +139,14 @@ final class ProductController
         }
 
         Product::softDelete((int) $product['id']);
+        \App\Models\AuditLog::record('product_deleted', (int) Auth::user()['id'], (string) Auth::user()['email'], 'product', (int) $product['id']);
         $this->redirectWithFlash('/products', 'Le produit a été supprimé.');
     }
 
     public function purge(string $id): void
     {
         Auth::requireRole(...self::PURGERS);
+        Auth::requireVerified();
         $product = $this->findProduct($id);
         $deletePath = '/products/' . $product['id'] . '/delete';
 
@@ -154,6 +159,7 @@ final class ProductController
         }
 
         Product::purge((int) $product['id']);
+        \App\Models\AuditLog::record('product_purged', (int) Auth::user()['id'], (string) Auth::user()['email'], 'product', (int) $product['id']);
         $this->redirectWithFlash('/products', 'Le produit a été supprimé définitivement.');
     }
 

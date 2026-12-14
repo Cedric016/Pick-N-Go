@@ -128,7 +128,7 @@ final class Order
         return $order;
     }
 
-    public static function create(int $customerId, array $lines): int
+    public static function create(int $customerId, array $lines, ?int $userId = null): int
     {
         $pdo = Database::connection();
         $pdo->beginTransaction();
@@ -145,6 +145,7 @@ final class Order
                 'status' => self::STATUS_DRAFT,
             ]);
             $orderId = (int) $pdo->lastInsertId();
+            self::recordHistory($pdo, $orderId, null, self::STATUS_DRAFT, $userId);
 
             self::replaceLines($pdo, $orderId, $lines);
             $pdo->commit();
@@ -181,7 +182,7 @@ final class Order
         }
     }
 
-    public static function setStatus(int $id, string $status): bool
+    public static function setStatus(int $id, string $status, ?int $userId = null): bool
     {
         $order = self::find($id);
         if ($order === null || !in_array($status, self::STATUSES, true)) {
@@ -199,11 +200,51 @@ final class Order
             return false;
         }
 
-        $statement = Database::connection()->prepare(
-            'UPDATE orders SET status = :status, updated_at = CURRENT_TIMESTAMP WHERE id = :id'
-        );
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
 
-        return $statement->execute(['id' => $id, 'status' => $status]);
+        try {
+            $statement = $pdo->prepare(
+                'UPDATE orders SET status = :status, updated_at = CURRENT_TIMESTAMP WHERE id = :id'
+            );
+            $statement->execute(['id' => $id, 'status' => $status]);
+            self::recordHistory($pdo, $id, (string) $order['status'], $status, $userId);
+            $pdo->commit();
+        } catch (\Throwable $exception) {
+            $pdo->rollBack();
+            throw $exception;
+        }
+
+        return true;
+    }
+
+    /** Historique des statuts, du plus ancien au plus récent, avec l'auteur de chaque changement. */
+    public static function history(int $orderId): array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT h.old_status, h.new_status, h.created_at, u.email AS user_email
+             FROM order_status_history h
+             LEFT JOIN users u ON u.id = h.user_id
+             WHERE h.order_id = :order_id
+             ORDER BY h.created_at ASC, h.id ASC'
+        );
+        $statement->execute(['order_id' => $orderId]);
+
+        return $statement->fetchAll();
+    }
+
+    private static function recordHistory(\PDO $pdo, int $orderId, ?string $from, string $to, ?int $userId): void
+    {
+        $statement = $pdo->prepare(
+            'INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
+             VALUES (:order_id, :old_status, :new_status, :user_id)'
+        );
+        $statement->execute([
+            'order_id' => $orderId,
+            'old_status' => $from,
+            'new_status' => $to,
+            'user_id' => $userId,
+        ]);
     }
 
     private static function lines(int $orderId): array

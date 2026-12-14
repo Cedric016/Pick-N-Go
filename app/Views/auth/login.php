@@ -34,4 +34,5 @@
         <button class="button" type="submit">Se connecter</button>
         <a class="button button-secondary" href="/register">Créer un compte</a>
     </div>
+    <p><a href="/password/forgot">Mot de passe oublié ?</a></p>
 </form>
