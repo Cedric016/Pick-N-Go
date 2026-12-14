@@ -59,13 +59,16 @@ final class Product
         return $product === false ? null : $product;
     }
 
+    /**
+     * Les produits supprimés logiquement comptent aussi : la contrainte UNIQUE (category_id, name)
+     * s'applique à toutes les lignes, un nom ignoré ici provoquerait une erreur 500.
+     */
     public static function nameExists(string $name, int $categoryId, ?int $exceptId = null): bool
     {
         $sql = 'SELECT COUNT(*)
                 FROM products
                 WHERE name = :name
-                  AND category_id = :category_id
-                  AND deleted_at IS NULL';
+                  AND category_id = :category_id';
         $parameters = [
             'name' => $name,
             'category_id' => $categoryId,

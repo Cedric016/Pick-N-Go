@@ -240,7 +240,7 @@ final class ProductController
             && !isset($errors['name'])
             && Product::nameExists($values['name'], (int) $values['category_id'], $exceptId)
         ) {
-            $errors['name'] = 'Un produit portant ce nom existe déjà dans cette catégorie.';
+            $errors['name'] = 'Un produit portant ce nom existe déjà dans cette catégorie (actif ou supprimé).';
         }
 
         return ['values' => $values, 'errors' => $errors];

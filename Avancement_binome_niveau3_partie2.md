@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | Cedric016 |
+| ETU 1 (numéro étudiant du membre 1) | 4208 |
+| Membre 2 (nom, prénom) | HFLandry |
+| ETU 2 (numéro étudiant du membre 2) | 4209 |
+| Contexte choisi (gargote, papeterie, autre) | autre : e-commerce généraliste (vente de packs de produits) |
+| Nom du projet | PICK-N-GO |
+| Adresse du dépôt Git | https://github.com/Cedric016/Pick-N-Go |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
+- [x] Les tests de sécurité de la partie 1 sont réussis (rejoués dans Chrome le 2026-12-14)
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** aucun point bloquant. Corrigé avant de continuer : l'erreur 500 à la réutilisation de l'e-mail d'un client supprimé ou du nom d'un produit supprimé. À traiter dans l'étape 1 : un produit supprimé logiquement n'est plus accessible, donc ni restaurable ni supprimable définitivement.
 
 ---
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | En cours | … |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -51,13 +51,13 @@
 |---|---|---|---|
 | Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
 | Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | … | … |
 | Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
 | Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+État actuel du code (à valider par le binôme) : la restauration n'existe pas encore. Un client ou un produit supprimé logiquement garde ses liens (commandes, lignes de commande). La suppression définitive est bloquée s'il figure dans des commandes (clé étrangère `ON DELETE RESTRICT`), et le message invite à utiliser la suppression logique. Écran existant : liste des clients supprimés (`/customers?deleted=1`, administrateur seulement). Il n'existe pas d'écran équivalent pour les produits.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 

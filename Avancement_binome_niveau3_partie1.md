@@ -9,9 +9,9 @@
 | Champ | Valeur |
 |---|---|
 | Membre 1 (user git) | Cedric016 |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
+| ETU 1 (numéro étudiant du membre 1) | 4208 |
+| Membre 2 (user git) | HFLandry |
+| ETU 2 (numéro étudiant du membre 2) | 4209 |
 | Contexte choisi (gargote, papeterie, autre) | autre : e-commerce généraliste |
 | Nom du projet | PICK-N-GO |
 | Adresse du dépôt Git | https://github.com/Cedric016/Pick-N-Go |
@@ -28,7 +28,7 @@
 - [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour (le `README` a été complété avec la commande `migrate-product-catalog.php`, absente jusqu'ici)
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** corrigés. (1) Les commandes d'un client supprimé logiquement restent dans la liste et sont désormais comptées dans le tableau de bord, qui reste cohérent avec la liste. (2) Un client supprimé logiquement est accessible à l'administrateur via « Voir les clients supprimés » ; la suppression définitive y est bloquée s'il a des commandes, avec le message correspondant.
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** corrigés. (1) Les commandes d'un client supprimé logiquement restent dans la liste et sont désormais comptées dans le tableau de bord, qui reste cohérent avec la liste. (2) Un client supprimé logiquement est accessible à l'administrateur via « Voir les clients supprimés » ; la suppression définitive y est bloquée s'il a des commandes, avec le message correspondant. (3) Réutiliser l'e-mail d'un client supprimé ou le nom d'un produit supprimé provoquait une erreur 500 ; un message sous le champ l'explique désormais.
 
 ---
 
@@ -41,7 +41,7 @@
 | 3 | Journal des actions sensibles | Terminé | 2026-12-14 |
 | 4 | Historique des changements de statut des commandes | Terminé | 2026-12-14 |
 | 5 | Tests de sécurité de la partie 1 | Terminé | 2026-12-14 |
-| 6 | Jalon de la partie 1 | Terminé (dépôt à committer, voir ci-dessous) | 2026-12-14 |
+| 6 | Jalon de la partie 1 | Terminé | 2026-12-14 |
 
 ---
 
@@ -161,18 +161,20 @@ Ces règles sont dans `Order::setStatus()`, appelée par le contrôleur après v
 - rôles : un administrateur ne peut pas modifier son propre rôle ; un utilisateur ne peut pas changer de rôle (403) ;
 - historique : création, validée, livrée ; passage de livrée à validée refusé, sans trace.
 
-Ces tests ont été faits en HTTP sur une copie de la base, pas dans un navigateur. Un bug a été trouvé et corrigé pendant les tests : la réinitialisation appelait une méthode inexistante (erreur 500). Le clic dans un vrai navigateur reste à faire par le binôme.
+Ces tests ont d'abord été faits en HTTP sur une copie de la base. Un bug a été trouvé et corrigé pendant les tests : la réinitialisation appelait une méthode inexistante (erreur 500).
+
+Les six tests du tableau ont ensuite été rejoués le 2026-12-14 dans Chrome (piloté par script) sur une base neuve, avec les résultats attendus. Le changement d'adresse e-mail n'a pas été rejoué dans le navigateur.
 
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible (les modifications de cette partie ne sont pas encore commitées)
+- [x] Dépôt Git propre, avec un historique de commits lisible (partie 1 enregistrée dans le commit `0687d5a`)
 - [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
 - [x] `schema.sql` et `seed.sql` à jour (`seed.sql` ne contient aucun compte : les comptes se créent par inscription ou `create-admin.php`)
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Cedric016/Pick-N-Go/commit/0687d5a8ea995172916426abab2bc18954d345f4**
 
 ---
 
@@ -183,6 +185,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Étapes 1 à 6 (mot de passe oublié, vérification, journal, historique, tests) | Claude (Claude Code) | Implémenter les quatre fonctions de la partie 1 dans le projet existant (Flight PHP, SQLite, contrôleurs et vues déjà présents) | Lecture du code produit, `php -l`, puis tests HTTP sur une copie de la base : chaque scénario de l'étape 5 et des tests complémentaires a été joué, les résultats sont notés ci-dessus | Correction d'un bug trouvé par les tests (voir l'exemple ci-dessous). Les choix (durée des jetons, limites, règle d'accès avant vérification) restent à valider par le binôme |
+| Prérequis et étape 5 (vérification) | Claude (Claude Code) | Rejouer les tests dans un navigateur et compléter ce suivi | 42 contrôles dans Chrome sur une base neuve, tous réussis après correction | Contrôle d'unicité étendu aux clients et produits supprimés |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -196,7 +199,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 2026-12-14 | … | Étapes 1 à 6 implémentées et testées (mot de passe oublié, vérification d'e-mail, journal, historique des statuts, rôles, tests de sécurité) ; migration `scripts/migrate-security-part1.php` ; README complété ; deux points fragiles du niveau 2 corrigés | Test dans un vrai navigateur ; choix à valider en binôme ; commit du travail | Aucun |
+| 2026-12-14 | … | Étapes 1 à 6 implémentées et testées (mot de passe oublié, vérification d'e-mail, journal, historique des statuts, rôles, tests de sécurité) ; migration `scripts/migrate-security-part1.php` ; README complété ; trois points fragiles du niveau 2 corrigés ; tests rejoués dans Chrome | Choix à valider en binôme | Aucun |
 
 ---
 
@@ -204,16 +207,16 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
+| Membre 1 (ETU 1) | D'après les commits : mot de passe oublié, vérification d'e-mail, journal, historique des statuts |
 | Membre 2 (ETU 2) | … |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** les quatre fonctions sont en place et les six tests de sécurité donnent le résultat attendu ; aucun jeton ni mot de passe n'est lisible dans la base ou le journal.
 
-**Difficultés principales :** …
+**Difficultés principales :** ne pas révéler l'existence d'un compte, même par la limite de demandes ; enregistrer l'historique et le statut dans la même transaction.
 
 **Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
 

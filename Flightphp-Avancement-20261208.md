@@ -44,8 +44,8 @@
 | 6 | Tableau de bord | Terminé | 2026-12-11 |
 | 7 | Profil et paramètres | Terminé | 2026-12-11 |
 | 8 | Navigation et retours à l'utilisateur | Terminé | 2026-12-11 |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 9 | Design finalisé | En cours | … |
+| 10 | Jalon final et démonstration | En cours | … |
 
 ---
 
@@ -158,9 +158,7 @@ Suppression logique (clients et produits) : `deleted_at` est renseigné, la lign
 ```sql
 SELECT date(o.created_at) AS day, SUM(o.total_amount) AS amount
 FROM orders o
-INNER JOIN customers c ON c.id = o.customer_id
-WHERE c.deleted_at IS NULL
-  AND o.status IN ('validated', 'delivered')
+WHERE o.status IN ('validated', 'delivered')
   AND date(o.created_at) BETWEEN date(:from) AND date(:to)
 GROUP BY date(o.created_at)
 ORDER BY day ASC;
@@ -193,21 +191,21 @@ ORDER BY day ASC;
 
 **Choix de conception :** après une erreur de saisie, le formulaire ne répond plus directement au POST : on redirige vers la page du formulaire (GET) avec la saisie et les erreurs gardées en session (`App\Core\FormState`, méthode Post/Redirect/Get). Un rafraîchissement ne propose donc jamais de renvoyer le formulaire. Les messages passent tous par un même partiel, avec le libellé « Succès : » ou « Erreur : ». Le fil d'Ariane est fourni par le layout à partir de la variable `$breadcrumbs` de chaque vue. Le bouton de soumission affiche « Envoi en cours… » et se réactive au retour depuis le cache du navigateur. En cas d'erreur serveur, la page affiche un message générique : le détail technique n'est écrit que dans le journal du serveur.
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** vérifié par requêtes HTTP sur une copie de la base : après une erreur de saisie sur client, produit, commande, profil et connexion, la redirection mène à la page du formulaire, qui affiche les erreurs et la saisie ; une seconde lecture n'affiche plus les erreurs. Une erreur serveur ne montre aucune trace (test avec une route temporaire). Le bouton « retour » et le rafraîchissement dans un vrai navigateur restent à vérifier par le binôme sur les écrans client, produit et commande.
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** vérifié par requêtes HTTP sur une copie de la base : après une erreur de saisie sur client, produit, commande, profil et connexion, la redirection mène à la page du formulaire, qui affiche les erreurs et la saisie ; une seconde lecture n'affiche plus les erreurs. Une erreur serveur ne montre aucune trace (test avec une route temporaire). Le 2026-12-14, dans Chrome : rafraîchir après une erreur ou après la création d'un client ne renvoie pas le formulaire et ne crée pas de doublon ; le bouton « retour » laisse le formulaire client utilisable et conserve les filtres de la liste des commandes. L'écran produit n'a pas été testé avec le bouton « retour ».
 
 ---
 
 ## Étape 9 : Design finalisé
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [x] Contraste du texte vérifié avec un outil (valeur mesurée : voir ci-dessous)
 - [x] Affichage correct sur téléphone (vérifié à 375 px dans Chrome ; à confirmer sur un vrai téléphone)
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Charte retenue :** logo texte « PICK-N-GO » (police Bricolage Grotesque, le « -N- » en orange). Couleur principale vert sombre `#16352b`, couleur d'accent orange `#ff5a1f`, fond papier `#eef0ea`, cartes `#fbfbf8`. Polices : Bricolage Grotesque (titres), Instrument Sans (texte). Messages précédés de « Succès : » ou « Erreur : », sans couleur seule. Valeurs définies dans `public/assets/css/style.css` (variables `:root`).
 
-**Composants :** trois niveaux de boutons : bouton principal orange (`.button`), bouton secondaire à bordure (`.button-secondary`), bouton de suppression rouge (`.button-danger`). Ils sont utilisés dans toutes les vues (22, 15 et 6 occurrences). Les champs et tableaux ne sont pas encore vérifiés sur l'ensemble des écrans.
+**Composants :** trois niveaux de boutons : bouton principal orange (`.button`), bouton secondaire à bordure (`.button-secondary`), bouton de suppression rouge (`.button-danger`). Vérifié le 2026-12-14 dans Chrome sur 13 écrans : tous les champs ont la même bordure, le même arrondi, la même police et au moins 44 px de haut ; tous les tableaux utilisent le même composant ; aucun débordement horizontal à 1280 px. Deux défauts corrigés : logo coupé sur deux lignes quand le menu est plein, carte « Historique des statuts » collée au tableau.
 
 **Contraste mesuré (ratio WCAG, calcul sur les valeurs de la feuille de style) :**
 - texte principal sur fond : 15,5 ; sur carte : 17,2
@@ -233,10 +231,10 @@ Vérification sur un vrai téléphone toujours à faire par le binôme.
 ## Étape 10 : Jalon final et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour (base recréée de zéro sans erreur le 2026-12-14)
+- [x] Maquettes et charte ajoutées au dépôt (`docs/maquettes/`, `docs/charte.md`)
+- [x] Note de recherche complète, sources incluses (`docs/note-de-recherche.md`, à relire par le binôme)
 
 **Scénario de démonstration réalisé sans erreur :**
 
@@ -245,15 +243,19 @@ Vérification sur un vrai téléphone toujours à faire par le binôme.
 - [x] Créer une commande de deux lignes pour ce client (avec le compte administrateur : un compte utilisateur n'est pas lié à un client et ne peut pas commander)
 - [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées (à corriger, voir ci-dessous)
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes (à corriger, voir ci-dessous)
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées (corrigé, voir ci-dessous)
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes (corrigé, voir ci-dessous)
 - [x] Changer son mot de passe en saisissant l'ancien
 
-**Résultat du test :** scénario joué par requêtes HTTP sur une copie de la base initialisée (`init-db.php`) ; le clic dans un vrai navigateur reste à faire par le binôme. Écarts constatés :
+**Résultat du test :** scénario joué par requêtes HTTP sur une copie de la base initialisée (`init-db.php`). Écarts constatés lors de ce premier passage :
 
 - **Suppression logique d'un client ayant des commandes :** la confirmation fonctionne. Mais la liste des commandes affiche toujours les commandes de ce client, alors que le tableau de bord les exclut. La règle n'est pas la même partout.
 - **Suppression définitive :** après une suppression logique, `/customers/{id}/purge` renvoie 404 : la fiche n'est plus trouvée. Le message « commandes présentes, suppression définitive bloquée » n'est donc jamais affiché à l'utilisateur.
 - **Tableau de bord :** avant suppression, les totaux correspondent aux listes (5 commandes du jour, 195 000 Ar = 135 000 + 60 000, 1 commande en attente). Après la suppression du client, « Commandes du jour » passe à 3 alors que la liste en affiche encore 5.
+
+**Second passage :** scénario rejoué le 2026-12-14 dans Chrome (piloté par script) sur une base neuve. Après la suppression d'un client ayant une commande, le tableau de bord et la liste affichent toujours le même nombre (4), la commande reste consultable, et la page du client supprimé indique que la suppression définitive est bloquée. Deux erreurs 500 trouvées et corrigées à cette occasion : créer un client avec l'e-mail d'un client supprimé, créer un produit avec le nom d'un produit supprimé. Un message sous le champ les remplace. Après correction, les 42 contrôles du script réussissent.
+
+**Reste ouvert :** un produit supprimé logiquement n'a pas d'écran pour être supprimé définitivement (prévu avec la corbeille, niveau 3 partie 2) ; les listes des produits et des commandes ne sont pas paginées.
 
 **Adresse du dernier commit : …**
 
@@ -269,10 +271,12 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 6 | Claude | Ajouter le tableau de bord : commandes du jour, chiffre d'affaires, commandes en attente, choix de la période et graphique | Requêtes HTTP (accès par rôle, périodes invalides, rendu) ; chiffres comparés à la base de test (450 000 Ar = 135 000 + 315 000, 1 commande du jour, 2 en attente) | Définitions retenues (brouillons et annulées exclus du chiffre d'affaires), périodes rapides, tableau repliable sous le graphique |
 | 5 | Claude | Ajouter la suppression logique des produits, la suppression définitive réservée à l'administrateur, le blocage des données liées | Tests HTTP sur une copie de la base par rôle (utilisateur, gestionnaire, administrateur), jeton CSRF absent, contrôle des lignes en base | Commandes conservées quand un client est supprimé logiquement, purge bloquée si commandes ou lignes de commande, message d'erreur sur la page de confirmation |
 | 7 | Claude | Ajouter la page profil : nom, e-mail, changement de mot de passe avec l'ancien, et refus de tout champ « rôle » | Tests HTTP sur une copie de la base migrée : validation, e-mail unique, jeton CSRF, mot de passe, rôle et client lié inchangés en base, connexion avec l'ancien et le nouveau mot de passe | Nom stocké sur le compte et non sur la fiche client, script de migration pour les bases existantes, rôle affiché en lecture seule |
+| 9 | Claude | Refonte visuelle de l'interface (feuille de style, polices, couleurs) | Contrastes calculés, captures à 375 px, contrôle des composants sur 13 écrans dans Chrome | Cibles tactiles de 44 px, première colonne fixe sur téléphone, logo sur une seule ligne |
+| 10 | Claude | Rejouer la démonstration, rédiger la note de recherche, la charte et les maquettes, compléter ce suivi | 42 contrôles dans Chrome sur une base neuve ; pages sources ouvertes le 2026-12-14 | Deux erreurs 500 corrigées ; la note reste à relire par le binôme |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Après l'ajout de la suppression logique avec l'IA, le contrôle d'unicité ignorait les éléments supprimés alors que la contrainte `UNIQUE` de la base les compte. Réutiliser l'adresse d'un client supprimé donnait une erreur 500. Repéré en jouant ce cas dans le navigateur. Correction : le contrôle porte sur toutes les lignes (`Customer::emailExists()`, `Product::nameExists()`). Leçon : tester aussi les données supprimées, pas seulement les données actives.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
@@ -286,7 +290,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-11 | … | Étapes 1 à 9 : produits, commandes, filtres, formulaires, suppressions, tableau de bord, profil, navigation, design | Démonstration complète, note de recherche, maquettes | … |
+| 2026-12-14 | … | Incohérences du tableau de bord corrigées, démonstration rejouée dans Chrome, note de recherche, charte et maquettes | Test par une personne extérieure, vérification sur un vrai téléphone, commit final | … |
 
 ---
 
@@ -294,17 +299,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | D'après les commits : produits et catégories, commandes, tri et filtres, suppressions, profil, design |
+| Membre 2 (ETU 2) | D'après les commits : formulaires complets, tableau de bord, navigation et retours à l'utilisateur, images des produits |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** parcours complet de la commande, total recalculé et prix figé dans chaque ligne, droits vérifiés côté serveur, chiffres du tableau de bord identiques à ceux des listes.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** appliquer partout la même règle aux données supprimées logiquement (liste des commandes, tableau de bord, unicité) : plusieurs écarts ont été trouvés par les tests.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** type `REAL` ou entier pour les prix ; pagination attendue ou non sur les produits et les commandes.

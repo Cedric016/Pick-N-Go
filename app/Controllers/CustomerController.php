@@ -228,7 +228,7 @@ final class CustomerController
             } elseif (mb_strlen($values['email']) > 180) {
                 $errors['email'] = 'L’adresse e-mail ne doit pas dépasser 180 caractères.';
             } elseif (Customer::emailExists($values['email'], $exceptId)) {
-                $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+                $errors['email'] = 'Cette adresse e-mail est déjà utilisée par un client (actif ou supprimé).';
             }
         }
 

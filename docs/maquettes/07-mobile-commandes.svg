@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375 740" width="375" height="740" font-family="Arial, sans-serif" role="img"><title>Maquette : commandes sur téléphone (375 px)</title><rect x="0" y="0" width="375" height="740" fill="#fff" stroke="#777" rx="3"/>
+<rect x="0" y="0" width="375" height="52" fill="#f2f2f2" stroke="#777" rx="3"/>
+<text x="24" y="33" font-size="18" fill="#222" font-weight="700">PICK-N-GO</text>
+<text x="24" y="74" font-size="11" fill="#222">Menu : liens sur plusieurs lignes (44 px)</text>
+<text x="24" y="125" font-size="26" fill="#222" font-weight="700">Commandes</text>
+<rect x="24" y="145" width="327" height="38" fill="#444" stroke="#777" rx="3"/>
+<text x="187.5" y="169" font-size="13" text-anchor="middle" fill="#fff">Créer une commande</text>
+<text x="24" y="215" font-size="12" fill="#222" font-weight="700">Recherche</text>
+<rect x="24" y="223" width="327" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="34" y="246" font-size="12" fill="#777"></text>
+<text x="24" y="285" font-size="12" fill="#222" font-weight="700">Statut</text>
+<rect x="24" y="293" width="327" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="34" y="316" font-size="12" fill="#777"></text>
+<rect x="24" y="355" width="327" height="38" fill="#444" stroke="#777" rx="3"/>
+<text x="187.5" y="379" font-size="13" text-anchor="middle" fill="#fff">Appliquer</text>
+<rect x="24" y="420" width="327" height="34" fill="#e6e6e6" stroke="#777" rx="3"/>
+<text x="36.0" y="442" font-size="12" fill="#222" font-weight="700">Numéro</text>
+<text x="145.0" y="442" font-size="12" fill="#222" font-weight="700">Client</text>
+<text x="254.0" y="442" font-size="12" fill="#222" font-weight="700">Statut →</text>
+<rect x="24" y="454" width="327" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="36.0" y="478" font-size="12" fill="#222">CMD-0001</text>
+<text x="145.0" y="478" font-size="12" fill="#222">Rakoto…</text>
+<text x="254.0" y="478" font-size="12" fill="#222">[Livrée]</text>
+<rect x="24" y="492" width="327" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="36.0" y="516" font-size="12" fill="#222">CMD-0001</text>
+<text x="145.0" y="516" font-size="12" fill="#222">Rakoto…</text>
+<text x="254.0" y="516" font-size="12" fill="#222">[Livrée]</text>
+<rect x="24" y="530" width="327" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="36.0" y="554" font-size="12" fill="#222">CMD-0001</text>
+<text x="145.0" y="554" font-size="12" fill="#222">Rakoto…</text>
+<text x="254.0" y="554" font-size="12" fill="#222">[Livrée]</text>
+<rect x="24" y="568" width="327" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="36.0" y="592" font-size="12" fill="#222">CMD-0001</text>
+<text x="145.0" y="592" font-size="12" fill="#222">Rakoto…</text>
+<text x="254.0" y="592" font-size="12" fill="#222">[Livrée]</text>
+<rect x="24" y="606" width="327" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="36.0" y="630" font-size="12" fill="#222">CMD-0001</text>
+<text x="145.0" y="630" font-size="12" fill="#222">Rakoto…</text>
+<text x="254.0" y="630" font-size="12" fill="#222">[Livrée]</text>
+<text x="24" y="690" font-size="12" fill="#222">1re colonne fixe, défilement horizontal du tableau</text></svg>

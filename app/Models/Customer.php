@@ -90,13 +90,17 @@ final class Customer
         return $customer === false ? null : $customer;
     }
 
+    /**
+     * Les clients supprimés logiquement comptent aussi : la contrainte UNIQUE de la base
+     * s'applique à toutes les lignes, une adresse ignorée ici provoquerait une erreur 500.
+     */
     public static function emailExists(string $email, ?int $exceptId = null): bool
     {
         if ($email === '') {
             return false;
         }
 
-        $sql = 'SELECT COUNT(*) FROM customers WHERE email = :email AND deleted_at IS NULL';
+        $sql = 'SELECT COUNT(*) FROM customers WHERE email = :email';
         $parameters = ['email' => $email];
 
         if ($exceptId !== null) {

@@ -73,6 +73,8 @@ p { max-width: 68ch; }
 }
 
 .brand {
+    flex-shrink: 0;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     font-family: var(--font-display);
@@ -684,6 +686,7 @@ nav a[aria-current]::after {
     font-size: 1.05rem;
 }
 .detail-card-full { grid-column: 1 / -1; }
+.table-wrapper + .detail-card { margin-top: 24px; }
 
 .confirm-card p:first-child { font-size: 1.15rem; font-weight: 700; }
 .confirm-card p:nth-child(2) { color: var(--muted); }

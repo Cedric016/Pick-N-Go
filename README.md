@@ -1,8 +1,8 @@
 # PICK-N-GO
 
-Squelette de départ d'une application web e-commerce généraliste réalisée avec PHP, FlightPHP et SQLite.
+Application web de gestion pour une vente de packs de produits (clients, produits, commandes), réalisée avec PHP, FlightPHP et SQLite.
 
-> Ce dépôt est une base de développement : l'authentification, les opérations CRUD complètes, les commandes et les contrôles de droits restent à développer.
+> Niveaux 1 et 2 et partie 1 du niveau 3 en place. La partie 2 du niveau 3 (corbeille, alertes, préférences, perte de connexion) est en cours.
 
 ## 1. Prérequis
 
@@ -68,13 +68,20 @@ PICK-N-GO/
 ├── database/
 │   ├── schema.sql       # Structure de la base
 │   └── seed.sql         # Données de démonstration
+├── docs/
+│   ├── note-de-recherche.md  # Réponses aux pistes du cahier des charges
+│   ├── charte.md        # Charte graphique et index des maquettes
+│   ├── maquettes/       # Schémas des écrans (SVG)
+│   └── captures/        # Captures de l'application
 ├── public/
 │   ├── assets/css/      # Feuilles de style
 │   ├── assets/js/       # JavaScript
 │   ├── .htaccess
 │   └── index.php        # Point d'entrée web
 ├── scripts/
-│   └── init-db.php      # Création et initialisation SQLite
+│   ├── init-db.php      # Création et initialisation SQLite
+│   ├── create-admin.php # Premier compte administrateur
+│   └── migrate-*.php    # Mises à jour d'une base existante
 ├── storage/             # Fichier SQLite local (non versionné)
 ├── .gitignore
 └── composer.json
@@ -166,6 +173,8 @@ php scripts/create-admin.php
 
 Le script demande l'e-mail puis le mot de passe (8 à 72 caractères). Attention : le mot de passe s'affiche pendant la saisie. Ne pas le taper devant un tiers.
 
+**Comptes de démonstration :** aucun compte n'est fourni, pour ne pas publier de mot de passe dans le dépôt. Pour une démonstration, créez l'administrateur avec ce script, inscrivez deux comptes sur `/register`, vérifiez leur adresse avec les liens de `storage/mails/`, puis donnez à l'un le rôle `gestionnaire` dans `/admin/utilisateurs`.
+
 ## 5 ter. E-mails simulés, vérification et journal
 
 Aucun e-mail n'est réellement envoyé. Chaque message est écrit dans `storage/mails/` (un fichier par message) : ouvrez-le pour récupérer le lien. Ce dossier contient des liens valables et n'est jamais versionné.
@@ -186,7 +195,7 @@ Règles en vigueur :
 - `orders` : commandes
 - `order_lines` : lignes de commande
 
-Les clés étrangères sont activées dans PDO. Authentification (inscription, connexion, déconnexion), droits par rôle, gestion des produits avec leurs catégories et commandes avec lignes sont en place. Les autres fonctions du cahier des charges restent à implémenter.
+Les clés étrangères sont activées dans PDO. Authentification (inscription, connexion, déconnexion), droits par rôle, gestion des produits avec leurs catégories, commandes avec lignes, tableau de bord, profil et journal sont en place. Limite connue : les listes des produits et des commandes ne sont pas paginées.
 
 ## 7. Travail en binôme avec Git
 
@@ -213,10 +222,6 @@ Ne versionnez pas `vendor/` ni le fichier SQLite local. Le schéma et les donné
 - **`php` bloqué par Windows (« stratégie de contrôle d'application ») :** utiliser un autre PHP (par exemple celui de XAMPP, section 2) ou demander à l'administrateur d'autoriser l'exécutable.
 - **Base à recréer proprement :** relancer `scripts/init-db.php` ne supprime rien. Ne supprimez `storage/pickngo.sqlite` qu'après une sauvegarde, car il peut contenir des données saisies.
 
-## 9. Prochaine étape conseillée
+## 9. Prochaine étape
 
-1. Installer les dépendances.
-2. Initialiser la base.
-3. Lancer l'application.
-4. Vérifier les versions PHP et Composer sur les deux ordinateurs.
-5. Commencer la première entité demandée : les clients.
+Niveau 3, partie 2 : voir `Avancement_binome_niveau3_partie2.md`.

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Arial, sans-serif" role="img"><title>Maquette : liste des commandes avec filtres</title><rect x="0" y="0" width="960" height="640" fill="#fff" stroke="#777" rx="3"/>
+<rect x="0" y="0" width="960" height="52" fill="#f2f2f2" stroke="#777" rx="3"/>
+<text x="24" y="33" font-size="18" fill="#222" font-weight="700">PICK-N-GO</text>
+<text x="170" y="32" font-size="13" fill="#222">Accueil</text>
+<text x="278" y="32" font-size="13" fill="#222">Produits</text>
+<text x="386" y="32" font-size="13" fill="#222" font-weight="700">Commandes</text>
+<text x="494" y="32" font-size="13" fill="#222">Clients</text>
+<text x="602" y="32" font-size="13" fill="#222">Mon profil</text>
+<text x="710" y="32" font-size="13" fill="#222">Tableau de bord</text>
+<text x="818" y="32" font-size="13" fill="#222">Déconnexion</text>
+<text x="60" y="110" font-size="28" fill="#222" font-weight="700">Commandes</text>
+<rect x="730" y="82" width="170" height="38" fill="#444" stroke="#777" rx="3"/>
+<text x="815.0" y="106" font-size="13" text-anchor="middle" fill="#fff">Créer une commande</text>
+<rect x="60" y="140" width="840" height="130" fill="#fafafa" stroke="#777" rx="3"/>
+<text x="76" y="168" font-size="12" fill="#222" font-weight="700">Recherche</text>
+<rect x="76" y="176" width="150" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="86" y="199" font-size="12" fill="#777"></text>
+<text x="240" y="168" font-size="12" fill="#222" font-weight="700">Statut</text>
+<rect x="240" y="176" width="150" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="250" y="199" font-size="12" fill="#777"></text>
+<text x="404" y="168" font-size="12" fill="#222" font-weight="700">Catégorie</text>
+<rect x="404" y="176" width="150" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="414" y="199" font-size="12" fill="#777"></text>
+<text x="568" y="168" font-size="12" fill="#222" font-weight="700">Depuis</text>
+<rect x="568" y="176" width="150" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="578" y="199" font-size="12" fill="#777"></text>
+<text x="732" y="168" font-size="12" fill="#222" font-weight="700">Jusqu’au</text>
+<rect x="732" y="176" width="150" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="742" y="199" font-size="12" fill="#777"></text>
+<rect x="76" y="222" width="110" height="38" fill="#444" stroke="#777" rx="3"/>
+<text x="131.0" y="246" font-size="13" text-anchor="middle" fill="#fff">Appliquer</text>
+<rect x="196" y="222" width="90" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="241.0" y="246" font-size="13" text-anchor="middle" fill="#222">Effacer</text>
+<rect x="60" y="295" width="840" height="34" fill="#e6e6e6" stroke="#777" rx="3"/>
+<text x="72.0" y="317" font-size="12" fill="#222" font-weight="700">Numéro ▲</text>
+<text x="212.0" y="317" font-size="12" fill="#222" font-weight="700">Client</text>
+<text x="352.0" y="317" font-size="12" fill="#222" font-weight="700">Statut</text>
+<text x="492.0" y="317" font-size="12" fill="#222" font-weight="700">Total</text>
+<text x="632.0" y="317" font-size="12" fill="#222" font-weight="700">Date</text>
+<text x="772.0" y="317" font-size="12" fill="#222" font-weight="700">Actions</text>
+<rect x="60" y="329" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="353" font-size="12" fill="#222">CMD-…</text>
+<text x="212.0" y="353" font-size="12" fill="#222">Rakotoarisoa</text>
+<text x="352.0" y="353" font-size="12" fill="#222">[Validée]</text>
+<text x="492.0" y="353" font-size="12" fill="#222">60 000 Ar</text>
+<text x="632.0" y="353" font-size="12" fill="#222">14/12/2026</text>
+<text x="772.0" y="353" font-size="12" fill="#222">Voir</text>
+<rect x="60" y="367" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="391" font-size="12" fill="#222">CMD-…</text>
+<text x="212.0" y="391" font-size="12" fill="#222">Rasoanaivo</text>
+<text x="352.0" y="391" font-size="12" fill="#222">[Brouillon]</text>
+<text x="492.0" y="391" font-size="12" fill="#222">49 000 Ar</text>
+<text x="632.0" y="391" font-size="12" fill="#222">14/12/2026</text>
+<text x="772.0" y="391" font-size="12" fill="#222">Voir · Modifier</text>
+<rect x="60" y="405" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="429" font-size="12" fill="#222">CMD-…</text>
+<text x="212.0" y="429" font-size="12" fill="#222">Rakotoarisoa</text>
+<text x="352.0" y="429" font-size="12" fill="#222">[Validée]</text>
+<text x="492.0" y="429" font-size="12" fill="#222">60 000 Ar</text>
+<text x="632.0" y="429" font-size="12" fill="#222">14/12/2026</text>
+<text x="772.0" y="429" font-size="12" fill="#222">Voir</text>
+<rect x="60" y="443" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="467" font-size="12" fill="#222">CMD-…</text>
+<text x="212.0" y="467" font-size="12" fill="#222">Rasoanaivo</text>
+<text x="352.0" y="467" font-size="12" fill="#222">[Brouillon]</text>
+<text x="492.0" y="467" font-size="12" fill="#222">49 000 Ar</text>
+<text x="632.0" y="467" font-size="12" fill="#222">14/12/2026</text>
+<text x="772.0" y="467" font-size="12" fill="#222">Voir · Modifier</text>
+<rect x="60" y="481" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="505" font-size="12" fill="#222">CMD-…</text>
+<text x="212.0" y="505" font-size="12" fill="#222">Rakotoarisoa</text>
+<text x="352.0" y="505" font-size="12" fill="#222">[Validée]</text>
+<text x="492.0" y="505" font-size="12" fill="#222">60 000 Ar</text>
+<text x="632.0" y="505" font-size="12" fill="#222">14/12/2026</text>
+<text x="772.0" y="505" font-size="12" fill="#222">Voir</text>
+<rect x="60" y="519" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="543" font-size="12" fill="#222">CMD-…</text>
+<text x="212.0" y="543" font-size="12" fill="#222">Rasoanaivo</text>
+<text x="352.0" y="543" font-size="12" fill="#222">[Brouillon]</text>
+<text x="492.0" y="543" font-size="12" fill="#222">49 000 Ar</text>
+<text x="632.0" y="543" font-size="12" fill="#222">14/12/2026</text>
+<text x="772.0" y="543" font-size="12" fill="#222">Voir · Modifier</text></svg>

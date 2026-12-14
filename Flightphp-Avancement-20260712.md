@@ -23,15 +23,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | Terminé | … |
-| 3 | Premier « Hello » avec Flight | Terminé | … |
-| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | Terminé | … |
+| 1 | Organisation du binôme | Terminé | 2026-12-09 |
+| 2 | Environnement installé | Terminé | 2026-12-09 |
+| 3 | Premier « Hello » avec Flight | Terminé | 2026-12-09 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-14 |
+| 5 | Modèle de données et base SQLite | Terminé | 2026-12-09 |
 | 6 | Première entité de bout en bout (clients) | Terminé | 2026-12-09 |
 | 7 | Authentification et rôles | Terminé | 2026-12-09 |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 8 | Maquettes et retours visuels | Terminé | 2026-12-14 |
+| 9 | Jalon de fin de séance | Terminé | 2026-12-09 |
 
 ---
 
@@ -42,7 +42,7 @@
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** d'après l'historique Git, création du dépôt par le membre 1 (Cedric016), squelette de l'application et `.gitignore` par le membre 2 (HFLandry).
 
 **Difficultés rencontrées :** …
 
@@ -55,7 +55,7 @@
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** PHP 8.5.5 bloqué par Device Guard sur un poste : utilisation du PHP de XAMPP (8.1.25). Ce PHP ne lit pas toujours son `php.ini` : le fichier est indiqué avec l'option `-c`. La procédure est dans le `README`, section 2.
 
 ---
 
@@ -63,12 +63,14 @@
 
 - [x] FlightPHP installé
 - [x] Une première route répond dans le navigateur
-- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Choix de départ : ~~minimal~~ / squelette (barrer la mention inutile)
 - [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+1. Le navigateur demande une adresse, par exemple `GET /customers/1` ; le serveur lance `public/index.php`, qui charge la configuration et `app/Routes.php`.
+2. Flight compare l'adresse aux routes et appelle la méthode prévue, ici `CustomerController::show("1")`, qui vérifie les droits puis demande le client au modèle (requête SQL).
+3. Le contrôleur donne les données à une vue, qui produit le HTML renvoyé au navigateur ; si rien ne correspond, la réponse est une page 404.
 
 ---
 
@@ -76,14 +78,14 @@
 
 - [x] Cahier des charges lu par les deux membres
 - [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
 | S'inscrire, se connecter | Oui | Oui (déconnexion) | Oui (déconnexion) | Oui (déconnexion) |
-| Voir le catalogue produits | À décider | Oui | Oui | Oui |
+| Voir le catalogue produits | Non (connexion demandée) | Oui | Oui | Oui |
 | Voir et saisir les clients (liste, détail, création, modification) | Non | Oui | Oui | Oui |
 | Supprimer un client (logique) | Non | Non | Oui | Oui |
 | Créer et modifier un produit | Non | Non | Oui | Oui |
@@ -97,7 +99,8 @@
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Fonctionnalités : authentification, autorisation, navigation, liste, détail, formulaire, suppression, tableau de bord, profil, retour utilisateur | Voir `docs/note-de-recherche.md`, partie 1 | Citée sous chaque réponse (OWASP, SQLite, MDN, PHP, Flight, NN/g) |
+| Design : utilisateur, menu, charte, mise en forme, couleur, composants, états, prototype | Voir `docs/note-de-recherche.md`, partie 2 | Citée sous chaque réponse (W3C, NN/g, Carbon) |
 
 ---
 
@@ -112,9 +115,9 @@
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-Entités : users, customers, categories, products, orders, order_lines (détail dans `database/modele-donnees.md`). Suppression logique (`deleted_at`) sur customers, categories et products ; les commandes passent au statut `annulee`. Suppressions protégées par des clés étrangères : catégorie, produit et client liés à des données bloquent la suppression (RESTRICT) ; supprimer une commande supprime ses lignes (CASCADE). Points à valider : langue des statuts de commande (schéma en français, suivi niveau 2 en anglais) et type `REAL` pour les prix.
+Entités : users, customers, categories, products, orders, order_lines (détail dans `database/modele-donnees.md`). Suppression logique (`deleted_at`) sur customers, categories et products ; les commandes passent au statut `cancelled`. Suppressions protégées par des clés étrangères : catégorie, produit et client liés à des données bloquent la suppression (RESTRICT) ; supprimer une commande supprime ses lignes (CASCADE). Langue des statuts : réglée au niveau 2 (anglais en base, libellés français à l'écran). Point à valider : type `REAL` pour les prix.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** les statuts de commande étaient d'abord en français dans le schéma alors que le suivi du niveau 2 les demande en anglais ; corrigé, avec `scripts/migrate-order-status.php` pour les bases existantes.
 
 ---
 
@@ -154,12 +157,12 @@ Suite de 52 vérifications HTTP sur le serveur local, avec un compte par rôle. 
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt (`docs/maquettes/`, réalisés après le développement)
 - [x] Messages de succès et d'erreur présents
 - [x] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Indicateur de chargement ou retour après une action (bouton « Envoi en cours… », puis message)
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** vert sombre `#16352b` et accent orange `#ff5a1f` sur fond papier ; Bricolage Grotesque pour les titres, Instrument Sans pour le texte ; trois niveaux de boutons, un style de champ et un style de tableau. Détail dans `docs/charte.md`.
 
 ---
 
@@ -170,7 +173,7 @@ Suite de 52 vérifications HTTP sur le serveur local, avec un compte par rôle. 
 - [x] Base SQLite créée par script
 - [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Cedric016/Pick-N-Go/commit/1052fb55971dfbd0afb8e4208050e0c399754351** (fin de la séance du 09/12 ; les compléments du 14/12 sont postérieurs)
 
 ---
 
@@ -180,7 +183,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 09/12/26 | 6h | … | … | … |
+| 09/12/26 | 6h | Dépôt, squelette Flight, base SQLite, gestion des clients, authentification et rôles, messages et état vide | Maquettes, note de recherche | PHP 8.5.5 bloqué par Device Guard (contourné avec XAMPP) |
+| 14/12/26 | … | Note de recherche, charte et maquettes ajoutées dans `docs/` (avec l'aide de Claude) | Relecture par les deux membres | Aucun |
 
 ---
 
@@ -188,16 +192,16 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | D'après les commits : création du dépôt, gestion des clients, affichage des retours et de l'état vide |
+| Membre 2 | D'après les commits : squelette de l'application, schéma et données, authentification et rôles |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** gestion des clients complète, droits vérifiés sur le serveur pour chaque rôle (52 vérifications réussies), base recréée par un seul script.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** installation de PHP sur un poste protégé ; maquettes et note de recherche faites après le code.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Arial, sans-serif" role="img"><title>Maquette : formulaire client avec erreur</title><rect x="0" y="0" width="960" height="640" fill="#fff" stroke="#777" rx="3"/>
+<rect x="0" y="0" width="960" height="52" fill="#f2f2f2" stroke="#777" rx="3"/>
+<text x="24" y="33" font-size="18" fill="#222" font-weight="700">PICK-N-GO</text>
+<text x="170" y="32" font-size="13" fill="#222">Accueil</text>
+<text x="278" y="32" font-size="13" fill="#222">Produits</text>
+<text x="386" y="32" font-size="13" fill="#222">Commandes</text>
+<text x="494" y="32" font-size="13" fill="#222" font-weight="700">Clients</text>
+<text x="602" y="32" font-size="13" fill="#222">Mon profil</text>
+<text x="710" y="32" font-size="13" fill="#222">Tableau de bord</text>
+<text x="818" y="32" font-size="13" fill="#222">Déconnexion</text>
+<text x="60" y="85" font-size="12" fill="#222">Accueil / Clients / Nouveau client</text>
+<text x="60" y="125" font-size="28" fill="#222" font-weight="700">Créer un client</text>
+<rect x="60" y="150" width="840" height="50" fill="#fafafa" stroke="#777" rx="3" stroke-dasharray="5 4"/>
+<text x="80" y="180" font-size="13" fill="#222">Vérifiez les champs signalés : liste des erreurs</text>
+<text x="60" y="240" font-size="12" fill="#222" font-weight="700">Prénom *</text>
+<rect x="60" y="248" width="400" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="70" y="271" font-size="12" fill="#777"></text>
+<text x="60" y="302" font-size="12" fill="#222" font-weight="700">Le prénom doit contenir au moins 2 caractères.</text>
+<text x="500" y="240" font-size="12" fill="#222" font-weight="700">Nom *</text>
+<rect x="500" y="248" width="400" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="510" y="271" font-size="12" fill="#777"></text>
+<text x="60" y="335" font-size="12" fill="#222" font-weight="700">E-mail</text>
+<rect x="60" y="343" width="400" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="70" y="366" font-size="12" fill="#777"></text>
+<text x="500" y="335" font-size="12" fill="#222" font-weight="700">Téléphone</text>
+<rect x="500" y="343" width="400" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="510" y="366" font-size="12" fill="#777"></text>
+<text x="60" y="415" font-size="12" fill="#222" font-weight="700">Adresse</text>
+<rect x="60" y="423" width="840" height="80" fill="#fff" stroke="#777" rx="3"/>
+<rect x="60" y="530" width="150" height="38" fill="#444" stroke="#777" rx="3"/>
+<text x="135.0" y="554" font-size="13" text-anchor="middle" fill="#fff">Enregistrer</text>
+<rect x="225" y="530" width="110" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="280.0" y="554" font-size="13" text-anchor="middle" fill="#222">Annuler</text></svg>

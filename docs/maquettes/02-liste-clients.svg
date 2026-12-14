@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Arial, sans-serif" role="img"><title>Maquette : liste des clients</title><rect x="0" y="0" width="960" height="640" fill="#fff" stroke="#777" rx="3"/>
+<rect x="0" y="0" width="960" height="52" fill="#f2f2f2" stroke="#777" rx="3"/>
+<text x="24" y="33" font-size="18" fill="#222" font-weight="700">PICK-N-GO</text>
+<text x="170" y="32" font-size="13" fill="#222">Accueil</text>
+<text x="278" y="32" font-size="13" fill="#222">Produits</text>
+<text x="386" y="32" font-size="13" fill="#222">Commandes</text>
+<text x="494" y="32" font-size="13" fill="#222" font-weight="700">Clients</text>
+<text x="602" y="32" font-size="13" fill="#222">Mon profil</text>
+<text x="710" y="32" font-size="13" fill="#222">Tableau de bord</text>
+<text x="818" y="32" font-size="13" fill="#222">Déconnexion</text>
+<text x="60" y="110" font-size="28" fill="#222" font-weight="700">Gestion des clients</text>
+<rect x="740" y="82" width="160" height="38" fill="#444" stroke="#777" rx="3"/>
+<text x="820.0" y="106" font-size="13" text-anchor="middle" fill="#fff">Ajouter un client</text>
+<text x="60" y="150" font-size="12" fill="#222" font-weight="700">Rechercher un client</text>
+<rect x="60" y="158" width="640" height="36" fill="#fff" stroke="#777" rx="3"/>
+<text x="70" y="181" font-size="12" fill="#777">Nom, e-mail ou téléphone</text>
+<rect x="720" y="158" width="180" height="38" fill="#444" stroke="#777" rx="3"/>
+<text x="810.0" y="182" font-size="13" text-anchor="middle" fill="#fff">Rechercher</text>
+<rect x="60" y="230" width="840" height="34" fill="#e6e6e6" stroke="#777" rx="3"/>
+<text x="72.0" y="252" font-size="12" fill="#222" font-weight="700">Nom</text>
+<text x="282.0" y="252" font-size="12" fill="#222" font-weight="700">E-mail</text>
+<text x="492.0" y="252" font-size="12" fill="#222" font-weight="700">Téléphone</text>
+<text x="702.0" y="252" font-size="12" fill="#222" font-weight="700">Actions</text>
+<rect x="60" y="264" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="288" font-size="12" fill="#222">Rakotoarisoa Tiana</text>
+<text x="282.0" y="288" font-size="12" fill="#222">tiana@…</text>
+<text x="492.0" y="288" font-size="12" fill="#222">+261 …</text>
+<text x="702.0" y="288" font-size="12" fill="#222">Voir · Modifier · Supprimer</text>
+<rect x="60" y="302" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="326" font-size="12" fill="#222">Rakotoarisoa Tiana</text>
+<text x="282.0" y="326" font-size="12" fill="#222">tiana@…</text>
+<text x="492.0" y="326" font-size="12" fill="#222">+261 …</text>
+<text x="702.0" y="326" font-size="12" fill="#222">Voir · Modifier · Supprimer</text>
+<rect x="60" y="340" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="364" font-size="12" fill="#222">Rakotoarisoa Tiana</text>
+<text x="282.0" y="364" font-size="12" fill="#222">tiana@…</text>
+<text x="492.0" y="364" font-size="12" fill="#222">+261 …</text>
+<text x="702.0" y="364" font-size="12" fill="#222">Voir · Modifier · Supprimer</text>
+<rect x="60" y="378" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="402" font-size="12" fill="#222">Rakotoarisoa Tiana</text>
+<text x="282.0" y="402" font-size="12" fill="#222">tiana@…</text>
+<text x="492.0" y="402" font-size="12" fill="#222">+261 …</text>
+<text x="702.0" y="402" font-size="12" fill="#222">Voir · Modifier · Supprimer</text>
+<rect x="60" y="416" width="840" height="38" fill="#fff" stroke="#777" rx="3"/>
+<text x="72.0" y="440" font-size="12" fill="#222">Rakotoarisoa Tiana</text>
+<text x="282.0" y="440" font-size="12" fill="#222">tiana@…</text>
+<text x="492.0" y="440" font-size="12" fill="#222">+261 …</text>
+<text x="702.0" y="440" font-size="12" fill="#222">Voir · Modifier · Supprimer</text>
+<text x="420" y="490" font-size="15" fill="#222">‹ 1 | 2 | 3 ›</text>
+<rect x="60" y="520" width="840" height="80" fill="#fafafa" stroke="#777" rx="3" stroke-dasharray="5 4"/>
+<text x="80" y="565" font-size="13" fill="#222">État vide : « La liste des clients est vide » + bouton « Ajouter le premier client »</text></svg>
