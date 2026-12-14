@@ -151,7 +151,7 @@ Suppression logique (clients et produits) : `deleted_at` est renseigné, la lign
 
 **Type de graphique choisi et justification :** Graphique en barres, une barre par jour. Le chiffre d'affaires est un total par jour, donc une valeur discrète : les barres montrent clairement un jour sans vente (barre vide), alors qu'une courbe suggérerait une évolution continue entre deux jours. Les valeurs sont aussi listées dans un tableau repliable sous le graphique.
 
-**Définitions retenues :** chiffre d'affaires = commandes validées ou livrées (brouillons et annulées exclus) ; commandes en attente = commandes validées non encore livrées (état actuel, hors période) ; commandes du jour = toutes les commandes créées le jour même. Les requêtes suivent les mêmes règles que la liste des commandes (clients supprimés exclus, date de création comparée par jour). Accès réservé au gestionnaire et à l'administrateur.
+**Définitions retenues :** chiffre d'affaires = commandes validées ou livrées (brouillons et annulées exclus) ; commandes en attente = commandes validées non encore livrées (état actuel, hors période) ; commandes du jour = toutes les commandes créées le jour même. Les requêtes suivent les mêmes règles que la liste des commandes : les commandes d'un client supprimé logiquement sont comptées, comme elles restent dans la liste (le chiffre d'affaires ne doit pas baisser parce qu'un client est supprimé). La date de création est comparée par jour. Accès réservé au gestionnaire et à l'administrateur.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
@@ -199,11 +199,30 @@ ORDER BY day ASC;
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : voir ci-dessous)
+- [x] Affichage correct sur téléphone (vérifié à 375 px dans Chrome ; à confirmer sur un vrai téléphone)
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+
+**Charte retenue :** logo texte « PICK-N-GO » (police Bricolage Grotesque, le « -N- » en orange). Couleur principale vert sombre `#16352b`, couleur d'accent orange `#ff5a1f`, fond papier `#eef0ea`, cartes `#fbfbf8`. Polices : Bricolage Grotesque (titres), Instrument Sans (texte). Messages précédés de « Succès : » ou « Erreur : », sans couleur seule. Valeurs définies dans `public/assets/css/style.css` (variables `:root`).
+
+**Composants :** trois niveaux de boutons : bouton principal orange (`.button`), bouton secondaire à bordure (`.button-secondary`), bouton de suppression rouge (`.button-danger`). Ils sont utilisés dans toutes les vues (22, 15 et 6 occurrences). Les champs et tableaux ne sont pas encore vérifiés sur l'ensemble des écrans.
+
+**Contraste mesuré (ratio WCAG, calcul sur les valeurs de la feuille de style) :**
+- texte principal sur fond : 15,5 ; sur carte : 17,2
+- texte secondaire (gris) sur carte : 5,4 ; sur fond : 4,9
+- bouton principal (texte sombre sur orange) : 5,8
+- bouton secondaire : 17,2 ; bouton de suppression (rouge sur rose) : 6,3
+- titres vert sombre sur carte : 12,8 ; vert de succès : 6,3
+- **texte orange sur carte : 3,0** : insuffisant pour du texte courant. Il n'est utilisé que pour le « -N- » du logo, en gros caractères gras (seuil de 3:1 pour le grand texte). À ne pas étendre à d'autres textes.
+
+**Téléphone (375 px, captures Chrome) :** la mise en page tient en une colonne, les formulaires et boutons sont pleine largeur, la commande et sa fiche sont lisibles. Corrections apportées dans `public/assets/css/style.css` (bloc `max-width: 760px`) :
+- navigation : cibles tactiles de 44 px minimum (avant : environ 30 px), adresse du compte sur sa propre ligne ;
+- tableaux : la première colonne (nom, numéro) reste visible pendant le défilement horizontal ;
+- pagination : cases de 44 px.
+
+Vérification sur un vrai téléphone toujours à faire par le binôme.
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
@@ -221,14 +240,20 @@ ORDER BY day ASC;
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client (avec le compte administrateur : un compte utilisateur n'est pas lié à un client et ne peut pas commander)
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées (à corriger, voir ci-dessous)
+- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes (à corriger, voir ci-dessous)
+- [x] Changer son mot de passe en saisissant l'ancien
+
+**Résultat du test :** scénario joué par requêtes HTTP sur une copie de la base initialisée (`init-db.php`) ; le clic dans un vrai navigateur reste à faire par le binôme. Écarts constatés :
+
+- **Suppression logique d'un client ayant des commandes :** la confirmation fonctionne. Mais la liste des commandes affiche toujours les commandes de ce client, alors que le tableau de bord les exclut. La règle n'est pas la même partout.
+- **Suppression définitive :** après une suppression logique, `/customers/{id}/purge` renvoie 404 : la fiche n'est plus trouvée. Le message « commandes présentes, suppression définitive bloquée » n'est donc jamais affiché à l'utilisateur.
+- **Tableau de bord :** avant suppression, les totaux correspondent aux listes (5 commandes du jour, 195 000 Ar = 135 000 + 60 000, 1 commande en attente). Après la suppression du client, « Commandes du jour » passe à 3 alors que la liste en affiche encore 5.
 
 **Adresse du dernier commit : …**
 

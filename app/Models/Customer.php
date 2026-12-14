@@ -18,13 +18,13 @@ final class Customer
         )->fetchAll();
     }
 
-    public static function paginate(string $search = '', int $page = 1, int $perPage = 10): array
+    public static function paginate(string $search = '', int $page = 1, int $perPage = 10, bool $deleted = false): array
     {
         $page = max(1, $page);
         $search = trim($search);
         $pdo = Database::connection();
 
-        $where = 'deleted_at IS NULL';
+        $where = $deleted ? 'deleted_at IS NOT NULL' : 'deleted_at IS NULL';
         $parameters = [];
 
         if ($search !== '') {
@@ -69,6 +69,20 @@ final class Customer
             'SELECT id, first_name, last_name, email, phone, address, created_at, updated_at
              FROM customers
              WHERE id = :id AND deleted_at IS NULL'
+        );
+        $statement->execute(['id' => $id]);
+        $customer = $statement->fetch();
+
+        return $customer === false ? null : $customer;
+    }
+
+    /** Fiche d'un client, supprimé logiquement ou non (suppression définitive uniquement). */
+    public static function findAny(int $id): ?array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT id, first_name, last_name, email, phone, address, created_at, updated_at, deleted_at
+             FROM customers
+             WHERE id = :id'
         );
         $statement->execute(['id' => $id]);
         $customer = $statement->fetch();

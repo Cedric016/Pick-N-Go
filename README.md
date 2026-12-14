@@ -135,6 +135,14 @@ Pour une base créée avant l'ajout des photos produits, ajoutez la colonne `ima
 php scripts/migrate-product-image.php
 ```
 
+Pour une base qui doit passer au catalogue « une image par produit » (renommage de la catégorie « Maison » en « Pack cuisine », produits de départ et images), lancez :
+
+```powershell
+php scripts/migrate-product-catalog.php
+```
+
+Ce script ne modifie ni les prix ni les stocks déjà saisis, ne supprime aucune donnée et peut être relancé sans effet supplémentaire.
+
 ## 5 bis. Premier compte administrateur
 
 Les comptes s'inscrivent sur `/register` et reçoivent le rôle `utilisateur`. Le premier administrateur se crée en ligne de commande :

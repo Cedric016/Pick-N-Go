@@ -18,9 +18,7 @@ final class Dashboard
         $statement = Database::connection()->prepare(
             'SELECT COUNT(*)
              FROM orders o
-             INNER JOIN customers c ON c.id = o.customer_id
-             WHERE c.deleted_at IS NULL
-               AND date(o.created_at) = date(:day)'
+             WHERE date(o.created_at) = date(:day)'
         );
         $statement->execute(['day' => $day]);
 
@@ -33,9 +31,7 @@ final class Dashboard
         $statement = Database::connection()->prepare(
             'SELECT COUNT(*)
              FROM orders o
-             INNER JOIN customers c ON c.id = o.customer_id
-             WHERE c.deleted_at IS NULL
-               AND o.status = :status'
+             WHERE o.status = :status'
         );
         $statement->execute(['status' => Order::STATUS_VALIDATED]);
 
@@ -48,9 +44,7 @@ final class Dashboard
         $statement = Database::connection()->prepare(
             'SELECT COALESCE(SUM(o.total_amount), 0)
              FROM orders o
-             INNER JOIN customers c ON c.id = o.customer_id
-             WHERE c.deleted_at IS NULL
-               AND o.status IN (\'validated\', \'delivered\')
+             WHERE o.status IN (\'validated\', \'delivered\')
                AND date(o.created_at) BETWEEN date(:from) AND date(:to)'
         );
         $statement->execute(['from' => $from, 'to' => $to]);
@@ -69,9 +63,7 @@ final class Dashboard
         $statement = Database::connection()->prepare(
             'SELECT date(o.created_at) AS day, SUM(o.total_amount) AS amount
              FROM orders o
-             INNER JOIN customers c ON c.id = o.customer_id
-             WHERE c.deleted_at IS NULL
-               AND o.status IN (\'validated\', \'delivered\')
+             WHERE o.status IN (\'validated\', \'delivered\')
                AND date(o.created_at) BETWEEN date(:from) AND date(:to)
              GROUP BY date(o.created_at)
              ORDER BY day ASC'

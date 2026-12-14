@@ -848,6 +848,16 @@ nav a[aria-current]::after {
     .search-row input { min-width: 0; }
     .form-card, .detail-card, .confirm-card, .filter-form, .search-form { padding: 20px; }
     .button { width: auto; }
+    /* Navigation tactile : cibles d'au moins 44 px, e-mail sur sa propre ligne. */
+    nav a,
+    .link-button { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 12px; }
+    .nav-user { flex-basis: 100%; margin: 0; padding: 0 12px; border-left: 0; font-size: .95rem; overflow-wrap: anywhere; }
+    /* Tableaux : la première colonne (nom, numéro) reste visible pendant le défilement horizontal. */
+    .data-table th:first-child,
+    .data-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
+    .data-table th:first-child { background: var(--paper); }
+    .pagination a,
+    .pagination span { min-width: 44px; height: 44px; }
 }
 
 /* ---------- Mouvement réduit ---------- */
