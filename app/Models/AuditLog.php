@@ -24,8 +24,10 @@ final class AuditLog
         'password_reset_requested' => 'Réinitialisation demandée',
         'password_reset_completed' => 'Mot de passe réinitialisé',
         'customer_deleted' => 'Client supprimé (logique)',
+        'customer_restored' => 'Client restauré',
         'customer_purged' => 'Client supprimé (définitif)',
         'product_deleted' => 'Produit supprimé (logique)',
+        'product_restored' => 'Produit restauré',
         'product_purged' => 'Produit supprimé (définitif)',
         'role_changed' => 'Rôle modifié',
     ];

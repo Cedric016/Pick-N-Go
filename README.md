@@ -2,7 +2,7 @@
 
 Application web de gestion pour une vente de packs de produits (clients, produits, commandes), réalisée avec PHP, FlightPHP et SQLite.
 
-> Niveaux 1 et 2 et partie 1 du niveau 3 en place. La partie 2 du niveau 3 (corbeille, alertes, préférences, perte de connexion) est en cours.
+> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille est en place ; alertes, préférences et perte de connexion restent à faire.
 
 ## 1. Prérequis
 
@@ -110,6 +110,7 @@ PICK-N-GO/
 - `/customers/{id}` : détail d'un client (connexion requise)
 - `/customers/{id}/edit` : modification d'un client (connexion requise)
 - `/customers/{id}/delete` : confirmation puis suppression logique d'un client (gestionnaire ou administrateur) ; suppression définitive réservée à l'administrateur, bloquée si le client a des commandes
+- `/corbeille` : clients et produits supprimés, avec filtre par type et recherche ; restauration (gestionnaire ou administrateur) et suppression définitive après confirmation (administrateur), bloquée si l'élément est lié à des commandes
 - `/password/forgot` : demande de réinitialisation du mot de passe (message identique que le compte existe ou non)
 - `/password/reset/{jeton}` : nouveau mot de passe, avec un lien valable 30 minutes et à usage unique
 - `/verify/{jeton}` : confirmation d'une adresse e-mail (première vérification ou nouvelle adresse)
@@ -184,7 +185,7 @@ Règles en vigueur :
 - **Mot de passe oublié :** le lien est valable 30 minutes et ne sert qu'une fois. Une nouvelle demande invalide les liens précédents. Trois demandes maximum par adresse sur 15 minutes ; au-delà, rien n'est envoyé. La réponse est identique dans tous les cas.
 - **Vérification d'e-mail :** un compte créé par inscription doit confirmer son adresse (lien valable 24 heures). Tant que ce n'est pas fait, la consultation et la gestion du profil restent possibles, mais la création et la modification de clients, produits et commandes sont refusées. Trois renvois maximum par 15 minutes.
 - **Changement d'adresse :** le lien est envoyé à la nouvelle adresse. L'ancienne reste active jusqu'à la confirmation.
-- **Journal :** les connexions échouées, les créations de compte, les suppressions (logiques et définitives), les changements de mot de passe et de rôle sont enregistrés. Aucun mot de passe ni jeton n'est écrit dans le journal.
+- **Journal :** les connexions échouées, les créations de compte, les suppressions (logiques et définitives), les restaurations, les changements de mot de passe et de rôle sont enregistrés. Aucun mot de passe ni jeton n'est écrit dans le journal.
 - **Historique des statuts :** chaque changement de statut d'une commande est enregistré avec son auteur et affiché dans le détail de la commande.
 ## 6. Entités prévues
 

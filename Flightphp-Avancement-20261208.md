@@ -255,7 +255,9 @@ Vérification sur un vrai téléphone toujours à faire par le binôme.
 
 **Second passage :** scénario rejoué le 2026-12-14 dans Chrome (piloté par script) sur une base neuve. Après la suppression d'un client ayant une commande, le tableau de bord et la liste affichent toujours le même nombre (4), la commande reste consultable, et la page du client supprimé indique que la suppression définitive est bloquée. Deux erreurs 500 trouvées et corrigées à cette occasion : créer un client avec l'e-mail d'un client supprimé, créer un produit avec le nom d'un produit supprimé. Un message sous le champ les remplace. Après correction, les 42 contrôles du script réussissent.
 
-**Reste ouvert :** un produit supprimé logiquement n'a pas d'écran pour être supprimé définitivement (prévu avec la corbeille, niveau 3 partie 2) ; les listes des produits et des commandes ne sont pas paginées.
+**Depuis :** les éléments supprimés, clients et produits, se gèrent dans la corbeille (niveau 3, partie 2).
+
+**Reste ouvert :** les listes des produits et des commandes ne sont pas paginées.
 
 **Adresse du dernier commit : …**
 

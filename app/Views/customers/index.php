@@ -4,28 +4,13 @@
     <div>
         <p class="eyebrow">Administration</p>
         <h1>Gestion des clients</h1>
-        <?php if (!empty($showDeleted)): ?>
-            <p><?= (int) $total ?> client<?= $total > 1 ? 's' : '' ?> supprimé<?= $total > 1 ? 's' : '' ?> logiquement.</p>
-        <?php else: ?>
-            <p><?= (int) $total ?> client<?= $total > 1 ? 's' : '' ?> actif<?= $total > 1 ? 's' : '' ?>.</p>
-        <?php endif; ?>
+        <p><?= (int) $total ?> client<?= $total > 1 ? 's' : '' ?> actif<?= $total > 1 ? 's' : '' ?>.</p>
     </div>
     <a class="button" href="/customers/create">Ajouter un client</a>
 </section>
 
-<?php if (!empty($canPurge)): ?>
-    <p>
-        <a href="<?= !empty($showDeleted) ? '/customers' : '/customers?deleted=1' ?>">
-            <?= !empty($showDeleted) ? 'Voir les clients actifs' : 'Voir les clients supprimés (administrateur)' ?>
-        </a>
-    </p>
-<?php endif; ?>
-
 <form class="search-form" method="get" action="/customers">
     <label for="q">Rechercher un client</label>
-    <?php if (!empty($showDeleted)): ?>
-        <input type="hidden" name="deleted" value="1">
-    <?php endif; ?>
     <div class="search-row">
         <input id="q" type="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, e-mail ou téléphone">
         <button class="button" type="submit">Rechercher</button>
@@ -65,14 +50,10 @@
                         <td><?= htmlspecialchars($customer['email'] ?? '—', ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($customer['phone'] ?? '—', ENT_QUOTES, 'UTF-8') ?></td>
                         <td class="table-actions">
-                            <?php if (!empty($showDeleted)): ?>
-                                <a href="/customers/<?= (int) $customer['id'] ?>/delete">Suppression définitive</a>
-                            <?php else: ?>
-                                <a href="/customers/<?= (int) $customer['id'] ?>">Voir</a>
-                                <a href="/customers/<?= (int) $customer['id'] ?>/edit">Modifier</a>
-                                <?php if (!empty($canDelete)): ?>
-                                    <a class="danger-link" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer</a>
-                                <?php endif; ?>
+                            <a href="/customers/<?= (int) $customer['id'] ?>">Voir</a>
+                            <a href="/customers/<?= (int) $customer['id'] ?>/edit">Modifier</a>
+                            <?php if (!empty($canDelete)): ?>
+                                <a class="danger-link" href="/customers/<?= (int) $customer['id'] ?>/delete">Supprimer</a>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -87,7 +68,6 @@
                 <?php
                     $query = http_build_query(array_filter([
                         'q' => $search,
-                        'deleted' => !empty($showDeleted) ? '1' : null,
                         'page' => $pageNumber,
                     ], static fn ($value) => $value !== null && $value !== ''));
                 ?>

@@ -33,6 +33,7 @@ $navCurrent = static function (string $href) use ($currentPath): string {
                     <a href="/profile"<?= $navCurrent("/profile") ?>>Mon profil</a>
                     <?php if (\App\Core\Auth::hasRole(\App\Core\Auth::ROLE_MANAGER, \App\Core\Auth::ROLE_ADMIN)): ?>
                         <a href="/dashboard"<?= $navCurrent("/dashboard") ?>>Tableau de bord</a>
+                        <a href="/corbeille"<?= $navCurrent("/corbeille") ?>>Corbeille</a>
                     <?php endif; ?>
                     <?php if (\App\Core\Auth::hasRole(\App\Core\Auth::ROLE_ADMIN)): ?>
                         <a href="/admin/journal"<?= $navCurrent("/admin/journal") ?>>Journal</a>

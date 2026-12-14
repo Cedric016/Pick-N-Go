@@ -28,7 +28,7 @@
 - [x] Historique des changements de statut visible dans le détail d'une commande
 - [x] Les tests de sécurité de la partie 1 sont réussis (rejoués dans Chrome le 2026-12-14)
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** aucun point bloquant. Corrigé avant de continuer : l'erreur 500 à la réutilisation de l'e-mail d'un client supprimé ou du nom d'un produit supprimé. À traiter dans l'étape 1 : un produit supprimé logiquement n'est plus accessible, donc ni restaurable ni supprimable définitivement.
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** aucun point bloquant. Corrigé avant de continuer : l'erreur 500 à la réutilisation de l'e-mail d'un client supprimé ou du nom d'un produit supprimé. Un produit supprimé logiquement n'était plus accessible : réglé par la corbeille (étape 1).
 
 ---
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | En cours | … |
+| 1 | Corbeille et restauration | Terminé | 2026-12-14 |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,19 +49,26 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-14 | … |
+| Restauration d'un élément | [x] | 2026-12-14 | … |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-14 | … |
+| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-14 | … |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-14 | … |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-État actuel du code (à valider par le binôme) : la restauration n'existe pas encore. Un client ou un produit supprimé logiquement garde ses liens (commandes, lignes de commande). La suppression définitive est bloquée s'il figure dans des commandes (clé étrangère `ON DELETE RESTRICT`), et le message invite à utiliser la suppression logique. Écran existant : liste des clients supprimés (`/customers?deleted=1`, administrateur seulement). Il n'existe pas d'écran équivalent pour les produits.
+- **Client :** restaurer un client ne modifie pas ses commandes. Elles n'ont jamais été supprimées : elles restent visibles et comptées dans le tableau de bord pendant que le client est dans la corbeille. Il n'y a donc rien à restaurer avec lui, et chaque commande garde son statut.
+- **Produit :** les lignes de commande gardent le produit et le prix copié. Restaurer le produit le remet seulement dans le catalogue, avec son prix et son stock.
+- **Produit dont la catégorie est supprimée :** restauration refusée avec un message, car le catalogue masque les produits d'une catégorie supprimée et l'élément resterait invisible.
+- **Suppression définitive :** refusée si l'élément est lié à une commande (contrôle dans le contrôleur, puis clé étrangère `ON DELETE RESTRICT`), pour conserver l'historique des ventes.
+
+Accès : le gestionnaire et l'administrateur consultent la corbeille (`/corbeille`) et restaurent, car ce sont eux qui peuvent supprimer. Seul l'administrateur supprime définitivement, après une page de confirmation.
+
+**Tests réalisés (2026-12-14, Chrome piloté par script, base neuve) :** 33 contrôles réussis : accès par rôle (403 pour l'utilisateur, purge en 403 pour le gestionnaire), jeton CSRF faux, filtre, recherche, pagination, restauration d'un client et d'un produit, commandes inchangées, seconde restauration sans effet, purge refusée pour un client ayant des commandes, purge confirmée, entrées du journal, affichage à 375 px.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Proposition, à valider par le binôme : non. La corbeille sert à rattraper une erreur, et un vidage automatique effacerait des données sans que personne ne l'ait décidé. Le volume est faible et les éléments liés à des commandes doivent de toute façon être conservés. Limite de ce choix : les coordonnées d'un client supprimé restent en base tant que l'administrateur ne les efface pas. Si l'application servait réellement, il faudrait fixer une durée de conservation pour ces données personnelles.
 
 ---
 
@@ -165,7 +172,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Claude (Claude Code) | Ajouter la corbeille : liste, restauration, suppression définitive, journal | 33 contrôles dans Chrome sur une base neuve, puis nouveau passage des 42 contrôles précédents | L'ancien écran « clients supprimés » est remplacé par la corbeille. Règles et droits à valider par le binôme |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -183,7 +190,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-14 | … | Étape 1 : corbeille et restauration | Étapes 2 à 6 ; validation des règles de l'étape 1 par le binôme | … |
 
 ---
 

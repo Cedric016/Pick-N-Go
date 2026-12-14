@@ -28,7 +28,7 @@
 - [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour (le `README` a été complété avec la commande `migrate-product-catalog.php`, absente jusqu'ici)
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** corrigés. (1) Les commandes d'un client supprimé logiquement restent dans la liste et sont désormais comptées dans le tableau de bord, qui reste cohérent avec la liste. (2) Un client supprimé logiquement est accessible à l'administrateur via « Voir les clients supprimés » ; la suppression définitive y est bloquée s'il a des commandes, avec le message correspondant. (3) Réutiliser l'e-mail d'un client supprimé ou le nom d'un produit supprimé provoquait une erreur 500 ; un message sous le champ l'explique désormais.
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** corrigés. (1) Les commandes d'un client supprimé logiquement restent dans la liste et sont désormais comptées dans le tableau de bord, qui reste cohérent avec la liste. (2) Un client supprimé logiquement est accessible à l'administrateur via « Voir les clients supprimés » (remplacé depuis par la corbeille, partie 2) ; la suppression définitive y est bloquée s'il a des commandes, avec le message correspondant. (3) Réutiliser l'e-mail d'un client supprimé ou le nom d'un produit supprimé provoquait une erreur 500 ; un message sous le champ l'explique désormais.
 
 ---
 

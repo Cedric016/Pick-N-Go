@@ -15,7 +15,7 @@ $breadcrumbs = [['Catalogue', '/products'], [$product['name'], '/products/' . (i
         Voulez-vous supprimer
         <strong><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></strong> ?
     </p>
-    <p>La suppression est logique : le produit disparaît du catalogue, mais reste lié aux commandes passées.</p>
+    <p>Le produit sera placé dans la corbeille, d’où il pourra être restauré. Il reste lié aux commandes passées.</p>
 
     <form method="post" action="/products/<?= (int) $product['id'] ?>/delete">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">

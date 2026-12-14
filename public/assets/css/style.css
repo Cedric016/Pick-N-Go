@@ -554,6 +554,8 @@ nav a[aria-current]::after {
 .data-table tbody tr:last-child td { border-bottom: 0; }
 /* La cellule reste une cellule de tableau : un flex sur <td> casse la grille et ses bordures. */
 .table-actions { white-space: nowrap; }
+.trash-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.trash-actions form { margin: 0; }
 .table-actions a + a { margin-left: 14px; }
 .data-table th a { display: inline-flex; gap: 4px; align-items: center; }
 .data-table th a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

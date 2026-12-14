@@ -140,7 +140,7 @@ final class ProductController
 
         Product::softDelete((int) $product['id']);
         \App\Models\AuditLog::record('product_deleted', (int) Auth::user()['id'], (string) Auth::user()['email'], 'product', (int) $product['id']);
-        $this->redirectWithFlash('/products', 'Le produit a été supprimé.');
+        $this->redirectWithFlash('/products', 'Le produit a été placé dans la corbeille.');
     }
 
     public function purge(string $id): void

@@ -12,6 +12,7 @@ use App\Controllers\HomeController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
 use App\Controllers\ProfileController;
+use App\Controllers\TrashController;
 use App\Core\View;
 
 Flight::route('GET /', [new HomeController(), 'index']);
@@ -40,6 +41,11 @@ Flight::route('POST /customers/@id', [new CustomerController(), 'update']);
 Flight::route('GET /customers/@id/delete', [new CustomerController(), 'confirmDelete']);
 Flight::route('POST /customers/@id/delete', [new CustomerController(), 'destroy']);
 Flight::route('POST /customers/@id/purge', [new CustomerController(), 'purge']);
+
+Flight::route('GET /corbeille', [new TrashController(), 'index']);
+Flight::route('POST /corbeille/@type/@id/restore', [new TrashController(), 'restore']);
+Flight::route('GET /corbeille/@type/@id/purge', [new TrashController(), 'confirmPurge']);
+Flight::route('POST /corbeille/@type/@id/purge', [new TrashController(), 'purge']);
 
 Flight::route('GET /dashboard', [new DashboardController(), 'index']);
 

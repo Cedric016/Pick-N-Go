@@ -26,8 +26,7 @@ final class CustomerController
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, [
             'options' => ['default' => 1, 'min_range' => 1],
         ]);
-        $deleted = Auth::hasRole(...self::PURGERS) && ($_GET['deleted'] ?? '') === '1';
-        $result = Customer::paginate($search, (int) $page, 10, $deleted);
+        $result = Customer::paginate($search, (int) $page);
 
         View::render('customers/index', [
             'title' => 'Gestion des clients',
@@ -36,8 +35,6 @@ final class CustomerController
             'page' => $result['page'],
             'pages' => $result['pages'],
             'total' => $result['total'],
-            'showDeleted' => $deleted,
-            'canPurge' => Auth::hasRole(...self::PURGERS),
             'canDelete' => Auth::hasRole(...self::DELETERS),
             'flash' => $this->consumeFlash(),
         ]);
@@ -125,7 +122,7 @@ final class CustomerController
     public function confirmDelete(string $id): void
     {
         Auth::requireRole(...self::DELETERS);
-        $customer = $this->findCustomer($id, true);
+        $customer = $this->findCustomer($id);
 
         View::render('customers/delete', [
             'title' => 'Supprimer un client',
@@ -148,14 +145,14 @@ final class CustomerController
 
         Customer::softDelete((int) $customer['id']);
         \App\Models\AuditLog::record('customer_deleted', (int) Auth::user()['id'], (string) Auth::user()['email'], 'customer', (int) $customer['id']);
-        $this->redirectWithFlash('/customers', 'Le client a été supprimé.');
+        $this->redirectWithFlash('/customers', 'Le client a été placé dans la corbeille.');
     }
 
     public function purge(string $id): void
     {
         Auth::requireRole(...self::PURGERS);
         Auth::requireVerified();
-        $customer = $this->findCustomer($id, true);
+        $customer = $this->findCustomer($id);
         $customerPath = '/customers/' . $customer['id'] . '/delete';
 
         if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
@@ -171,12 +168,10 @@ final class CustomerController
         $this->redirectWithFlash('/customers', 'Le client a été supprimé définitivement.');
     }
 
-    private function findCustomer(string $id, bool $includeDeleted = false): array
+    private function findCustomer(string $id): array
     {
         $customerId = filter_var($id, FILTER_VALIDATE_INT);
-        $customer = $customerId !== false
-            ? ($includeDeleted ? Customer::findAny((int) $customerId) : Customer::find((int) $customerId))
-            : null;
+        $customer = $customerId !== false ? Customer::find((int) $customerId) : null;
 
         if ($customer === null) {
             http_response_code(404);
