@@ -172,7 +172,7 @@ try {
         'GET /' => 0, 'GET /health' => 0, 'GET /login' => 0, 'POST /login' => 0, 'GET /register' => 0, 'POST /register' => 0,
         'POST /logout' => 0, 'GET /password/forgot' => 0, 'POST /password/forgot' => 0, 'GET /password/reset/@token' => 0,
         'POST /password/reset/@token' => 0, 'GET /verify/@token' => 0, 'POST /verify/resend' => 1,
-        'GET /products' => 1, 'GET /products/@id' => 1, 'GET /products/create' => 2, 'POST /products' => 2, 'GET /products/@id/edit' => 2,
+        'GET /products' => 0, 'GET /products/@id' => 0, 'GET /products/create' => 2, 'POST /products' => 2, 'GET /products/@id/edit' => 2,
         'POST /products/@id' => 2, 'GET /products/@id/delete' => 2, 'POST /products/@id/delete' => 2, 'POST /products/@id/purge' => 3,
         'GET /orders' => 1, 'GET /orders/create' => 1, 'POST /orders' => 1, 'GET /orders/@id' => 1, 'GET /orders/@id/edit' => 1,
         'POST /orders/@id' => 1, 'POST /orders/@id/status' => 2,

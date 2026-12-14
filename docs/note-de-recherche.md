@@ -30,7 +30,7 @@ Sources : [Flight, Routing](https://docs.flightphp.com/en/v3/learn/routing) ; [M
 
 ### Liste
 
-**Pagination côté client ou côté serveur ?** Côté client, tout est chargé puis découpé : acceptable pour peu de lignes. Côté serveur, seule la page demandée est lue, avec `LIMIT` (nombre de lignes) et `OFFSET` (lignes sautées). *Projet :* pagination serveur pour les clients (10 par page) et le journal (25 par page). **Point ouvert :** les produits et les commandes ne sont pas encore paginés.
+**Pagination côté client ou côté serveur ?** Côté client, tout est chargé puis découpé : acceptable pour peu de lignes. Côté serveur, seule la page demandée est lue, avec `LIMIT` (nombre de lignes) et `OFFSET` (lignes sautées). *Projet :* pagination serveur pour les clients et la corbeille (10 par page) et le journal (25 par page). **Point ouvert :** les produits et les commandes ne sont pas encore paginés.
 
 **Comment trier et filtrer sans tout charger ?** La base fait le travail avec `WHERE` et `ORDER BY`. Les valeurs passent par des paramètres préparés. Un nom de colonne ne peut pas être un paramètre : il est choisi dans une liste autorisée. *Projet :* tableau `$sortColumns` dans `Order::search()`.
 Sources : [SQLite, SELECT](https://www.sqlite.org/lang_select.html) ; [OWASP, SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
@@ -46,7 +46,7 @@ Sources : [SQLite, N+1 Query Problem](https://www.sqlite.org/np1queryprob.html) 
 
 **Où valider les données ?** Toujours sur le serveur, car un contrôle fait dans le navigateur se contourne. Celui du navigateur reste utile pour prévenir tout de suite l'utilisateur. *Projet :* les deux, avec des règles serveur au moins aussi strictes.
 
-**Comment éviter le double envoi ?** Après un envoi réussi, on redirige vers une page en GET (méthode Post/Redirect/Get) : rafraîchir ne renvoie pas le formulaire. Cela ne couvre pas un nouvel envoi avant la réponse du serveur. *Projet :* redirection et bouton désactivé pendant l'envoi.
+**Comment éviter le double envoi ?** Après un envoi réussi, on redirige vers une page en GET (méthode Post/Redirect/Get) : rafraîchir ne renvoie pas le formulaire. Cela ne couvre pas un nouvel envoi avant la réponse du serveur. *Projet :* redirection, bouton désactivé pendant l'envoi et identifiant unique par formulaire de création (`form_token`), qui permet au serveur de reconnaître un second envoi.
 Sources : [OWASP, Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) ; [Wikipedia, Post/Redirect/Get](https://en.wikipedia.org/wiki/Post/Redirect/Get)
 
 ### Suppression

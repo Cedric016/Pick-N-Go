@@ -2,7 +2,7 @@
 
 Application web de gestion pour une vente de packs de produits (clients, produits, commandes), réalisée avec PHP, FlightPHP et SQLite.
 
-> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille, les alertes du tableau de bord, les préférences et la gestion de la perte de connexion sont en place. Les limites connues sont listées en section 10.
+> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en place aussi : corbeille, alertes du tableau de bord, préférences et gestion de la perte de connexion. Les limites connues sont listées en section 10.
 
 ## 1. Prérequis
 
@@ -270,6 +270,6 @@ Les tests recréent une base dans un dossier temporaire et lancent leur propre s
 | Traduction anglaise | Partielle : connexion, inscription, journal, rôles et erreurs des champs restent en français |
 | Consultation hors ligne | Non faite : seule la saisie d'un formulaire est protégée |
 
-## 11. Prochaine étape
+## 11. Démonstration
 
-Niveau 3, partie 2 : voir `Avancement_binome_niveau3_partie2.md`.
+Le déroulé de la démonstration du niveau 3 est dans `Avancement_binome_niveau3_partie2.md`, étape 6.

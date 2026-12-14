@@ -41,7 +41,7 @@
 | 3 | Préférences de l'utilisateur | Terminé | 2026-12-14 |
 | 4 | Gestion de la perte de connexion | Terminé | 2026-12-14 |
 | 5 | Contrôle qualité final | En cours (relecture par le binôme) | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 6 | Jalon final du niveau 3 et démonstration | En cours (commit final et répétition par le binôme) | … |
 
 ---
 
@@ -217,20 +217,34 @@ Pour refaire le test à la main : ouvrir `/customers/create`, remplir le formula
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour (base recréée de zéro sans erreur)
+- [x] Note de recherche complète, sources incluses (`docs/note-de-recherche.md`, à relire par le binôme)
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
+
+**Résultat :** scénario joué en entier le 2026-12-14 dans Chrome piloté par script, sur une base neuve : 31 contrôles réussis. Les tests automatisés passent aussi (`composer test`, 79 sur 79). Le binôme doit encore le refaire à la main avant la présentation.
+
+**Déroulé conseillé pour la présentation :**
+
+1. Préparer un compte administrateur (`php scripts/create-admin.php`) et ouvrir le dossier `storage/mails/` : les liens reçus par e-mail s'y trouvent.
+2. Inscrire un compte, ouvrir son lien de vérification, se déconnecter, puis passer par « Mot de passe oublié ? ».
+3. En administrateur, donner à ce compte le rôle gestionnaire dans « Rôles », puis se reconnecter avec lui.
+4. Ouvrir une commande en brouillon, la valider, puis la livrer : l'historique s'affiche sur la fiche.
+5. Supprimer « Pack stylos », le retrouver dans « Corbeille », le restaurer.
+6. Dans « Tableau de bord », suivre l'alerte de stock bas (3 produits avec les données de départ).
+7. Dans « Mon profil », passer en anglais, se déconnecter, se reconnecter, puis revenir au français.
+8. Remplir un nouveau client, couper le réseau (F12, « Réseau », « Hors connexion »), envoyer, rétablir le réseau, cliquer sur « Réessayer ».
+9. Finir en administrateur par le « Journal », qui montre les actions sensibles précédentes. Les changements de statut n'y sont pas : ils sont dans l'historique de la commande.
 
 **Adresse du dernier commit : …**
 
@@ -247,10 +261,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 3 | Claude | Ajouter les préférences : langue français ou anglais, notifications, enregistrement en base | 19 contrôles par script, dont la comparaison des textes français avant et après sur 30 pages | Traductions anglaises et règle d'envoi des notifications proposées par l'IA, à relire par le binôme |
 | 4 | Claude | Gérer la perte de connexion : message, saisie conservée, nouvel essai sans doublon | 27 contrôles dans Chrome, réseau coupé et réponse perdue | Premier message de doublon complété : il invite à vérifier le contenu si la saisie a changé entre les deux essais |
 | 5 | Claude | Contrôle qualité : secrets, droits, base neuve, tests automatisés | 79 tests sur une installation neuve, et deux failles ajoutées exprès pour vérifier qu'ils les détectent | Test de l'e-mail corrigé : il lisait un seul message alors que deux personnes sont prévenues |
+| 6 | Claude | Jouer la démonstration du niveau 3 et compléter ce suivi | 31 contrôles dans Chrome sur une base neuve, puis `composer test` | Droits attendus du catalogue mis à jour dans les tests, car il est maintenant public |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+L'IA a rendu le catalogue visible sans connexion et annoncé que tout fonctionnait, sans lancer les tests automatisés du projet. Deux tests échouaient pourtant : ils attendaient encore qu'un visiteur soit renvoyé vers la connexion sur `/products` et `/products/{id}`. Repéré en lançant `composer test` avant la démonstration. Le code était correct, mais les droits attendus dans `tests/run.php` ont dû être mis à jour. Leçon : relancer tous les tests après chaque modification, même petite.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
