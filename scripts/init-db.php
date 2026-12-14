@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$storage = $root . DIRECTORY_SEPARATOR . 'storage';
+$storage = getenv('PICKNGO_STORAGE') ?: $root . DIRECTORY_SEPARATOR . 'storage';
 $dbFile = $storage . DIRECTORY_SEPARATOR . 'pickngo.sqlite';
 
 if (!extension_loaded('pdo_sqlite')) {

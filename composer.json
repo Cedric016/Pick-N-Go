@@ -13,7 +13,8 @@
         }
     },
     "scripts": {
-        "start": "php -S localhost:8000 -t public public/index.php"
+        "start": "php -S localhost:8000 -t public public/index.php",
+        "test": "php tests/run.php"
     },
     "config": {
         "sort-packages": true

@@ -40,7 +40,7 @@
 | 2 | Alertes du tableau de bord | Terminé | 2026-12-14 |
 | 3 | Préférences de l'utilisateur | Terminé | 2026-12-14 |
 | 4 | Gestion de la perte de connexion | Terminé | 2026-12-14 |
-| 5 | Contrôle qualité final | À faire | … |
+| 5 | Contrôle qualité final | En cours (relecture par le binôme) | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
 ---
@@ -183,14 +183,34 @@ Pour refaire le test à la main : ouvrir `/customers/create`, remplir le formula
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Réalisé par :** 4209, le 2026-12-14. La relecture des parcours reste à faire par les deux membres.
+
+**Contrôles effectués et résultats :**
+
+- **Secrets :** recherche dans tous les fichiers et tout l'historique Git (mots de passe, clés, jetons, fichiers `.env`, base SQLite, e-mails simulés) : rien trouvé. Les e-mails sont simulés, donc le projet n'a aucun identifiant de messagerie.
+- **Droits :** les 50 routes sont testées avec un visiteur, un utilisateur, un gestionnaire et un administrateur. Une route ajoutée sans être déclarée dans le test le fait échouer. Aucun envoi avec un faux jeton CSRF ne modifie la base.
+- **Base :** `init-db.php` lancé sur un dossier vide, puis relancé, sans erreur ; intégrité et clés étrangères vérifiées.
+- **Tests automatisés :** `composer test`, 79 contrôles réussis sur une installation neuve, avec une base temporaire. Deux failles ajoutées exprès (droit retiré, jeton CSRF ignoré) ont bien été détectées.
+- **Affichage :** 18 pages mesurées dans Chrome à 375 px et 1280 px, aucune ne déborde en largeur. Cela ne remplace pas la relecture par le binôme.
+- **Corrigé pendant ce contrôle :** cookie de session rendu illisible par JavaScript (`HttpOnly`) et limité au site (`SameSite=Lax`) ; champs « Produit » et « Quantité » du formulaire de commande reliés à leur libellé.
+
+**Faiblesses connues du projet, expliquées honnêtement :**
+
+1. **Données des clients trop ouvertes :** toute personne qui s'inscrit peut consulter la liste des clients avec leurs coordonnées, et les modifier une fois son adresse vérifiée. Acceptable pour un exercice, pas pour une vraie boutique : il faudrait réserver ces pages au gestionnaire.
+2. **Stock non mis à jour :** valider une commande ne diminue pas le stock, et l'application accepte une quantité supérieure au stock. L'alerte de stock bas dépend de la saisie manuelle.
+3. **Connexion sans limite d'essais :** les échecs sont écrits dans le journal, mais le compte n'est pas bloqué.
+4. **Sessions :** changer de mot de passe ne déconnecte pas les autres navigateurs.
+5. **Compte et client non reliés :** aucun écran ne relie un compte à une fiche client. Un simple utilisateur ne peut donc pas passer commande sans modification directe en base.
+6. **Listes longues :** les produits et les commandes ne sont pas paginés.
+7. **E-mails simulés :** ils sont écrits dans un dossier, aucun envoi réel n'a été testé.
+8. **Traduction partielle** en anglais, et heures affichées en UTC.
 
 ---
 
@@ -226,6 +246,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 2 | Claude (Claude Code) | Ajouter les alertes de stock bas et de commandes en retard, avec icône, texte et lien vers la liste filtrée | Tests des seuils, des exclusions et des droits sur une base neuve, captures d'écran | Seuil de 10 et délai de 3 jours proposés par l'IA, à valider par le binôme |
 | 3 | Claude (Claude Code) | Ajouter les préférences : langue français ou anglais, notifications, enregistrement en base | 19 contrôles par script, dont la comparaison des textes français avant et après sur 30 pages | Traductions anglaises et règle d'envoi des notifications proposées par l'IA, à relire par le binôme |
 | 4 | Claude (Claude Code) | Gérer la perte de connexion : message, saisie conservée, nouvel essai sans doublon | 27 contrôles dans Chrome, réseau coupé et réponse perdue | Premier message de doublon complété : il invite à vérifier le contenu si la saisie a changé entre les deux essais |
+| 5 | Claude (Claude Code) | Contrôle qualité : secrets, droits, base neuve, tests automatisés | 79 tests sur une installation neuve, et deux failles ajoutées exprès pour vérifier qu'ils les détectent | Test de l'e-mail corrigé : il lisait un seul message alors que deux personnes sont prévenues |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -247,6 +268,7 @@ Une ligne par séance de travail.
 | 2026-12-14 | … | Étape 2 : alertes du tableau de bord | Étapes 3 à 6 ; validation du seuil et du délai par le binôme | … |
 | 2026-12-14 | … | Étape 3 : préférences de l'utilisateur | Étapes 4 à 6 ; relecture des traductions par le binôme | … |
 | 2026-12-14 | … | Étape 4 : gestion de la perte de connexion | Étapes 5 et 6 | … |
+| 2026-12-14 | … | Étape 5 : contrôle qualité (secrets, droits, base, tests automatisés) | Relecture par le binôme sur téléphone et ordinateur ; étape 6 | … |
 
 ---
 
@@ -255,7 +277,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | Étape 2 : alertes du tableau de bord ; étape 3 : préférences de l'utilisateur ; étape 4 : gestion de la perte de connexion |
+| Membre 2 (ETU 2) | Étape 2 : alertes du tableau de bord ; étape 3 : préférences de l'utilisateur ; étape 4 : gestion de la perte de connexion ; étape 5 : contrôle qualité et tests automatisés |
 
 ---
 

@@ -47,7 +47,7 @@ $breadcrumbs = $order['id'] === null
             <div class="order-line-row">
                 <div class="form-field">
                     <label><?= te('Produit') ?></label>
-                    <select name="product_id[]" required>
+                    <select name="product_id[]" required aria-label="<?= te('Produit') ?>">
                         <option value=""><?= te('Choisissez un produit') ?></option>
                         <?php foreach ($products as $product): ?>
                             <option value="<?= (int) $product['id'] ?>" <?= (string) $product['id'] === (string) $line['product_id'] ? 'selected' : '' ?>>
@@ -58,7 +58,7 @@ $breadcrumbs = $order['id'] === null
                 </div>
                 <div class="form-field">
                     <label><?= te('Quantité') ?></label>
-                    <input type="number" name="quantity[]" min="1" step="1" required value="<?= htmlspecialchars((string) $line['quantity'], ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="number" name="quantity[]" aria-label="<?= te('Quantité') ?>" min="1" step="1" required value="<?= htmlspecialchars((string) $line['quantity'], ENT_QUOTES, 'UTF-8') ?>">
                 </div>
                 <button class="button button-danger remove-order-line" type="button"><?= te('Retirer') ?></button>
             </div>
@@ -81,7 +81,7 @@ $breadcrumbs = $order['id'] === null
     <div class="order-line-row">
         <div class="form-field">
             <label><?= te('Produit') ?></label>
-            <select name="product_id[]" required>
+            <select name="product_id[]" required aria-label="<?= te('Produit') ?>">
                 <option value=""><?= te('Choisissez un produit') ?></option>
                 <?php foreach ($products as $product): ?>
                     <option value="<?= (int) $product['id'] ?>"><?= htmlspecialchars($product['name'] . ' — ' . number_format((float) $product['price'], 0, ',', ' ') . ' Ar', ENT_QUOTES, 'UTF-8') ?></option>
@@ -90,7 +90,7 @@ $breadcrumbs = $order['id'] === null
         </div>
         <div class="form-field">
             <label><?= te('Quantité') ?></label>
-            <input type="number" name="quantity[]" min="1" step="1" required value="1">
+            <input type="number" name="quantity[]" aria-label="<?= te('Quantité') ?>" min="1" step="1" required value="1">
         </div>
         <button class="button button-danger remove-order-line" type="button"><?= te('Retirer') ?></button>
     </div>

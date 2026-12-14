@@ -14,7 +14,7 @@ final class Mailer
 {
     public static function send(string $to, string $subject, string $body): string
     {
-        $directory = ROOT_PATH . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'mails';
+        $directory = STORAGE_PATH . DIRECTORY_SEPARATOR . 'mails';
 
         if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
             throw new RuntimeException('Impossible de créer le dossier des e-mails simulés.');

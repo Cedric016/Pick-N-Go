@@ -2,7 +2,7 @@
 
 Application web de gestion pour une vente de packs de produits (clients, produits, commandes), réalisée avec PHP, FlightPHP et SQLite.
 
-> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille, les alertes du tableau de bord, les préférences et la gestion de la perte de connexion sont en place ; le contrôle qualité final reste à faire.
+> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille, les alertes du tableau de bord, les préférences et la gestion de la perte de connexion sont en place. Les limites connues sont listées en section 10.
 
 ## 1. Prérequis
 
@@ -83,6 +83,8 @@ PICK-N-GO/
 │   ├── init-db.php      # Création et initialisation SQLite
 │   ├── create-admin.php # Premier compte administrateur
 │   └── migrate-*.php    # Mises à jour d'une base existante
+├── tests/
+│   └── run.php          # Tests automatisés
 ├── storage/             # Fichier SQLite local (non versionné)
 ├── .gitignore
 └── composer.json
@@ -245,6 +247,29 @@ Ne versionnez pas `vendor/` ni le fichier SQLite local. Le schéma et les donné
 - **`php` bloqué par Windows (« stratégie de contrôle d'application ») :** utiliser un autre PHP (par exemple celui de XAMPP, section 2) ou demander à l'administrateur d'autoriser l'exécutable.
 - **Base à recréer proprement :** relancer `scripts/init-db.php` ne supprime rien. Ne supprimez `storage/pickngo.sqlite` qu'après une sauvegarde, car il peut contenir des données saisies.
 
-## 9. Prochaine étape
+## 9. Tests automatisés
+
+```powershell
+composer test
+```
+
+Les tests recréent une base dans un dossier temporaire et lancent leur propre serveur (port 8799) : `storage/` n'est pas modifié. Ils vérifient les droits de chaque rôle sur toutes les routes et les parcours critiques (inscription, mot de passe oublié, commande, corbeille, préférences, journal). Une nouvelle route doit être ajoutée au tableau `$expected` de `tests/run.php`.
+
+## 10. Fonctions non terminées et limites
+
+| Fonction | État |
+|---|---|
+| Mise à jour du stock à la validation d'une commande | Non faite : le stock se modifie dans la fiche produit |
+| Contrôle de la quantité commandée par rapport au stock | Non fait |
+| Écran pour relier un compte à une fiche client | Non fait : sans ce lien, un utilisateur ne peut pas passer commande |
+| Accès aux coordonnées des clients | À restreindre : tout compte connecté peut les consulter |
+| Blocage après plusieurs échecs de connexion | Non fait : les échecs sont seulement journalisés |
+| Déconnexion des autres navigateurs après un changement de mot de passe | Non faite |
+| Pagination des produits et des commandes | Non faite (clients, corbeille et journal sont paginés) |
+| Envoi réel des e-mails | Simulé dans `storage/mails/` |
+| Traduction anglaise | Partielle : connexion, inscription, journal, rôles et erreurs des champs restent en français |
+| Consultation hors ligne | Non faite : seule la saisie d'un formulaire est protégée |
+
+## 11. Prochaine étape
 
 Niveau 3, partie 2 : voir `Avancement_binome_niveau3_partie2.md`.

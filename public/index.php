@@ -15,7 +15,8 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 $config = require dirname(__DIR__) . '/app/Config/config.php';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
+    // Cookie de session illisible par JavaScript et non envoyé par les formulaires d'un autre site.
+    session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'use_strict_mode' => true]);
 }
 
 use App\Core\View;
