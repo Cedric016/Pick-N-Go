@@ -9,6 +9,7 @@ use App\Core\Csrf;
 use App\Core\FormState;
 use App\Core\View;
 use App\Models\Category;
+use App\Models\FormSubmission;
 use App\Models\Product;
 
 final class ProductController
@@ -71,12 +72,20 @@ final class ProductController
             $this->redirectWithError('/products/create', 'Jeton de sécurité invalide. Veuillez réessayer.');
         }
 
+        // Nouvel essai d'un envoi déjà enregistré (réponse perdue) : on montre l'élément, sans en créer un second.
+        $userId = (int) Auth::user()['id'];
+        $formToken = $_POST['form_token'] ?? null;
+        $existingId = FormSubmission::findResult($formToken, $userId, 'product');
+        if ($existingId !== null) {
+            $this->redirectWithFlash('/products/' . $existingId, 'Cet envoi était déjà enregistré : aucun doublon n’a été créé. Vérifiez son contenu si vous aviez changé votre saisie.');
+        }
+
         $data = $this->collectAndValidate();
         if ($data['errors'] !== []) {
             FormState::redirect('product', '/products/create', $data['values'], $data['errors']);
         }
 
-        $id = Product::create($data['values']);
+        $id = FormSubmission::create($formToken, $userId, 'product', static fn (): int => Product::create($data['values']));
         $this->redirectWithFlash('/products/' . $id, 'Le produit a été créé avec succès.');
     }
 

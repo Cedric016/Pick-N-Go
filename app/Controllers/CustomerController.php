@@ -9,6 +9,7 @@ use App\Core\Csrf;
 use App\Core\FormState;
 use App\Core\View;
 use App\Models\Customer;
+use App\Models\FormSubmission;
 
 final class CustomerController
 {
@@ -75,12 +76,20 @@ final class CustomerController
             $this->redirectWithError('/customers/create', 'Jeton de sécurité invalide. Veuillez réessayer.');
         }
 
+        // Nouvel essai d'un envoi déjà enregistré (réponse perdue) : on montre l'élément, sans en créer un second.
+        $userId = (int) Auth::user()['id'];
+        $formToken = $_POST['form_token'] ?? null;
+        $existingId = FormSubmission::findResult($formToken, $userId, 'customer');
+        if ($existingId !== null) {
+            $this->redirectWithFlash('/customers/' . $existingId, 'Cet envoi était déjà enregistré : aucun doublon n’a été créé. Vérifiez son contenu si vous aviez changé votre saisie.');
+        }
+
         $data = $this->collectAndValidate();
         if ($data['errors'] !== []) {
             FormState::redirect('customer', '/customers/create', $data['values'], $data['errors']);
         }
 
-        $id = Customer::create($data['values']);
+        $id = FormSubmission::create($formToken, $userId, 'customer', static fn (): int => Customer::create($data['values']));
         $this->redirectWithFlash('/customers/' . $id, 'Le client a été créé avec succès.');
     }
 

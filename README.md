@@ -2,7 +2,7 @@
 
 Application web de gestion pour une vente de packs de produits (clients, produits, commandes), réalisée avec PHP, FlightPHP et SQLite.
 
-> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille, les alertes du tableau de bord et les préférences sont en place ; la gestion de la perte de connexion reste à faire.
+> Niveaux 1 et 2 et partie 1 du niveau 3 en place. Partie 2 du niveau 3 en cours : la corbeille, les alertes du tableau de bord, les préférences et la gestion de la perte de connexion sont en place ; le contrôle qualité final reste à faire.
 
 ## 1. Prérequis
 
@@ -176,6 +176,12 @@ Pour une base créée avant l'étape 3 de la partie 2 (préférences), créez la
 php scripts/migrate-user-preferences.php
 ```
 
+Pour une base créée avant l'étape 4 de la partie 2 (perte de connexion), créez la table `form_submissions`. Sans elle, la création d'un client, d'un produit ou d'une commande échoue :
+
+```powershell
+php scripts/migrate-form-submissions.php
+```
+
 ## 5 bis. Premier compte administrateur
 
 Les comptes s'inscrivent sur `/register` et reçoivent le rôle `utilisateur`. Le premier administrateur se crée en ligne de commande :
@@ -199,6 +205,7 @@ Règles en vigueur :
 - **Changement d'adresse :** le lien est envoyé à la nouvelle adresse. L'ancienne reste active jusqu'à la confirmation.
 - **Journal :** les connexions échouées, les créations de compte, les suppressions (logiques et définitives), les restaurations, les changements de mot de passe et de rôle sont enregistrés. Aucun mot de passe ni jeton n'est écrit dans le journal.
 - **Notifications de commande :** quand le statut d'une commande change, le compte qui l'a créée et le compte lié au client reçoivent un e-mail simulé, sauf s'ils ont désactivé les notifications dans leur profil ou s'ils ont fait le changement eux-mêmes.
+- **Perte de connexion :** si un envoi échoue, la saisie reste sur la page avec un bouton « Réessayer ». Un nouvel essai ne crée pas de doublon (identifiant unique par formulaire de création).
 - **Historique des statuts :** chaque changement de statut d'une commande est enregistré avec son auteur et affiché dans le détail de la commande.
 ## 6. Entités prévues
 
@@ -209,6 +216,7 @@ Règles en vigueur :
 - `orders` : commandes
 - `order_lines` : lignes de commande
 - `user_preferences` : langue et notifications de chaque compte
+- `form_submissions` : formulaires de création déjà enregistrés (protection contre les doublons)
 
 Les clés étrangères sont activées dans PDO. Authentification (inscription, connexion, déconnexion), droits par rôle, gestion des produits avec leurs catégories, commandes avec lignes, tableau de bord, profil et journal sont en place. Limite connue : les listes des produits et des commandes ne sont pas paginées.
 

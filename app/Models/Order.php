@@ -152,7 +152,11 @@ final class Order
     public static function create(int $customerId, array $lines, ?int $userId = null): int
     {
         $pdo = Database::connection();
-        $pdo->beginTransaction();
+        // Déjà dans une transaction (FormSubmission::create) : c'est elle qui valide ou annule l'ensemble.
+        $ownsTransaction = !$pdo->inTransaction();
+        if ($ownsTransaction) {
+            $pdo->beginTransaction();
+        }
 
         try {
             $orderNumber = 'CMD-' . date('Ymd-His') . '-' . strtoupper(bin2hex(random_bytes(3)));
@@ -169,11 +173,15 @@ final class Order
             self::recordHistory($pdo, $orderId, null, self::STATUS_DRAFT, $userId);
 
             self::replaceLines($pdo, $orderId, $lines);
-            $pdo->commit();
+            if ($ownsTransaction) {
+                $pdo->commit();
+            }
 
             return $orderId;
         } catch (\Throwable $exception) {
-            $pdo->rollBack();
+            if ($ownsTransaction) {
+                $pdo->rollBack();
+            }
             throw $exception;
         }
     }

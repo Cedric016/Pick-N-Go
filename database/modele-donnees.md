@@ -7,6 +7,7 @@ erDiagram
     customers ||--o{ orders : "passe"
     customers |o--o| users : "peut être lié à"
     users ||--o| user_preferences : "règle"
+    users ||--o{ form_submissions : "envoie"
     categories ||--o{ products : "classe"
     products ||--o{ order_lines : "figure dans"
     orders ||--o{ order_lines : "contient"
@@ -22,6 +23,14 @@ erDiagram
         INTEGER is_active "0 ou 1"
         TEXT created_at
         TEXT updated_at
+    }
+
+    form_submissions {
+        TEXT token PK "identifiant unique du formulaire"
+        INTEGER user_id FK
+        TEXT form "customer, product, order"
+        INTEGER result_id "élément créé"
+        TEXT created_at
     }
 
     user_preferences {
@@ -89,6 +98,7 @@ erDiagram
 |---|---|
 | `users.customer_id` → `customers` | `SET NULL` : le compte reste, sans client lié |
 | `user_preferences.user_id` → `users` | `CASCADE` : les préférences disparaissent avec le compte |
+| `form_submissions.user_id` → `users` | `CASCADE` : les envois disparaissent avec le compte |
 | `products.category_id` → `categories` | `RESTRICT` : une catégorie utilisée ne peut pas être supprimée |
 | `orders.customer_id` → `customers` | `RESTRICT` : un client ayant des commandes ne peut pas être supprimé |
 | `order_lines.order_id` → `orders` | `CASCADE` : supprimer une commande supprime ses lignes |

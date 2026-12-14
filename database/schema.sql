@@ -142,3 +142,14 @@ CREATE TABLE IF NOT EXISTS user_preferences (
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+-- Identifiants des formulaires de création déjà enregistrés : un nouvel essai ne crée pas de doublon.
+
+CREATE TABLE IF NOT EXISTS form_submissions (
+    token TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    form TEXT NOT NULL CHECK (form IN ('customer', 'product', 'order')),
+    result_id INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

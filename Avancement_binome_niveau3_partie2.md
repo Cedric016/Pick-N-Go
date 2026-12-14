@@ -39,7 +39,7 @@
 | 1 | Corbeille et restauration | Terminé | 2026-12-14 |
 | 2 | Alertes du tableau de bord | Terminé | 2026-12-14 |
 | 3 | Préférences de l'utilisateur | Terminé | 2026-12-14 |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | Terminé | 2026-12-14 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -155,19 +155,29 @@ Un fichier de langue, `app/Lang/en.php` : un tableau PHP « texte français => t
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-14 | 4209 |
+| Saisie du formulaire conservée après l'échec | [x] | 2026-12-14 | 4209 |
+| Bouton pour réessayer | [x] | 2026-12-14 | 4209 |
+| Détection de l'état en ligne ou hors ligne | [x] | 2026-12-14 | 4209 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-14 | 4209 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Test du 2026-12-14 dans Chrome piloté par script, sur une copie du projet : 27 contrôles réussis.
+
+1. **Réseau coupé** (mode hors ligne des outils de Chrome) : le message et le bouton « Réessayer » s'affichent, la saisie reste dans le formulaire et rien n'est créé. Après le retour du réseau, « Réessayer » crée un seul client.
+2. **Réponse perdue** (le serveur enregistre, mais la réponse est bloquée avant d'arriver au navigateur) : pour un client, un produit et une commande, le nouvel essai retrouve l'élément déjà créé. Le nombre de lignes en base n'augmente que de 1.
+3. **Autres cas :** une erreur 500 garde la saisie, une modification peut être renvoyée, et deux vraies commandes identiques restent possibles.
+
+Pour refaire le test à la main : ouvrir `/customers/create`, remplir le formulaire, appuyer sur F12, onglet « Réseau », choisir « Hors connexion », envoyer, puis remettre « Aucune limitation » et cliquer sur « Réessayer ».
+
+**Fonctionnement retenu :** `app.js` envoie les formulaires avec `fetch`. En cas d'échec, ou sans réponse après 15 secondes, la page n'est pas quittée. Le message en ligne ou hors ligne vient des événements `online` et `offline` du navigateur ; il informe seulement et ne bloque pas l'envoi. Rien n'est renvoyé automatiquement : c'est l'utilisateur qui décide. Limites : la saisie est perdue si la page est fermée malgré l'avertissement, et les liens ouverts hors ligne affichent la page d'erreur du navigateur.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+1. Si la connexion coupe après l'enregistrement mais avant la réponse, l'utilisateur croit que l'envoi a échoué et recommence : le serveur reçoit deux fois la même demande.
+2. Chaque formulaire de création contient donc un identifiant unique (`form_token`), enregistré dans la table `form_submissions` dans la même transaction que l'élément créé.
+3. Au nouvel essai, le serveur reconnaît l'identifiant et renvoie vers l'élément existant au lieu d'en créer un second.
 
 ---
 
@@ -215,6 +225,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 1 | Claude (Claude Code) | Ajouter la corbeille : liste, restauration, suppression définitive, journal | 33 contrôles dans Chrome sur une base neuve, puis nouveau passage des 42 contrôles précédents | L'ancien écran « clients supprimés » est remplacé par la corbeille. Règles et droits à valider par le binôme |
 | 2 | Claude (Claude Code) | Ajouter les alertes de stock bas et de commandes en retard, avec icône, texte et lien vers la liste filtrée | Tests des seuils, des exclusions et des droits sur une base neuve, captures d'écran | Seuil de 10 et délai de 3 jours proposés par l'IA, à valider par le binôme |
 | 3 | Claude (Claude Code) | Ajouter les préférences : langue français ou anglais, notifications, enregistrement en base | 19 contrôles par script, dont la comparaison des textes français avant et après sur 30 pages | Traductions anglaises et règle d'envoi des notifications proposées par l'IA, à relire par le binôme |
+| 4 | Claude (Claude Code) | Gérer la perte de connexion : message, saisie conservée, nouvel essai sans doublon | 27 contrôles dans Chrome, réseau coupé et réponse perdue | Premier message de doublon complété : il invite à vérifier le contenu si la saisie a changé entre les deux essais |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -235,6 +246,7 @@ Une ligne par séance de travail.
 | 2026-12-14 | … | Étape 1 : corbeille et restauration | Étapes 2 à 6 ; validation des règles de l'étape 1 par le binôme | … |
 | 2026-12-14 | … | Étape 2 : alertes du tableau de bord | Étapes 3 à 6 ; validation du seuil et du délai par le binôme | … |
 | 2026-12-14 | … | Étape 3 : préférences de l'utilisateur | Étapes 4 à 6 ; relecture des traductions par le binôme | … |
+| 2026-12-14 | … | Étape 4 : gestion de la perte de connexion | Étapes 5 et 6 | … |
 
 ---
 
@@ -243,7 +255,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | Étape 2 : alertes du tableau de bord ; étape 3 : préférences de l'utilisateur |
+| Membre 2 (ETU 2) | Étape 2 : alertes du tableau de bord ; étape 3 : préférences de l'utilisateur ; étape 4 : gestion de la perte de connexion |
 
 ---
 

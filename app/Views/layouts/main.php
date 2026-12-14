@@ -52,6 +52,8 @@ $navCurrent = static function (string $href) use ($currentPath): string {
         </div>
     </header>
 
+    <div class="container"><div id="network-status" class="notice network-status" role="status" hidden></div></div>
+
     <main class="container page">
         <?php if (!empty($breadcrumbs)): ?>
             <?php require VIEW_PATH . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'breadcrumb.php'; ?>
@@ -64,6 +66,14 @@ $navCurrent = static function (string $href) use ($currentPath): string {
             <p>&copy; <?= date('Y') ?> PICK-N-GO — <?= te('Projet académique.') ?></p>
         </div>
     </footer>
-    <script data-sending="<?= te('Envoi en cours…') ?>" src="/assets/js/app.js"></script>
+    <script src="/assets/js/app.js"
+        data-sending="<?= te('Envoi en cours…') ?>"
+        data-error="<?= te('Erreur :') ?>"
+        data-retry="<?= te('Réessayer') ?>"
+        data-network-error="<?= te('L’envoi n’a pas abouti : le réseau ou le serveur ne répond pas. Votre saisie est conservée sur cette page. Vérifiez votre connexion, puis réessayez.') ?>"
+        data-server-error="<?= te('Le serveur a rencontré une erreur. Votre saisie est conservée sur cette page. Réessayez dans un moment.') ?>"
+        data-offline="<?= te('Vous êtes hors ligne. Gardez cette page ouverte : votre saisie y est conservée.') ?>"
+        data-online="<?= te('Connexion rétablie.') ?>"
+        data-online-retry="<?= te('Connexion rétablie. Vous pouvez réessayer l’envoi.') ?>"></script>
 </body>
 </html>

@@ -432,6 +432,12 @@ nav a[aria-current]::after {
 .success-notice { border-left-color: var(--success); color: #14502f; }
 .error-notice { border-left-color: var(--danger); color: #6e1a1d; }
 
+/* ---------- Perte de connexion ---------- */
+
+.network-status { margin: 16px 0 0; padding: 14px 20px; font-weight: 700; }
+.send-failure { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.send-failure p { flex: 1 1 260px; margin: 0; }
+
 /* ---------- Filtres & recherche ---------- */
 
 .filter-form,

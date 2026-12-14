@@ -21,6 +21,9 @@ $breadcrumbs = $order['id'] === null
     <?php endif; ?>
 
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+    <?php if ($order['id'] === null): ?>
+        <input type="hidden" name="form_token" value="<?= \App\Models\FormSubmission::newToken() ?>" autocomplete="off">
+    <?php endif; ?>
 
     <?php if (!empty($canManage)): ?>
         <div class="form-field">

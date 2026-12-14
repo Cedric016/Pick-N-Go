@@ -20,6 +20,21 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 use App\Core\View;
 
+// Formulaire envoyé par fetch (app.js) : la redirection est donnée dans X-Redirect au lieu d'être suivie
+// par fetch, qui consommerait le message « Succès » avant l'affichage de la page.
+if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+    header_register_callback(static function (): void {
+        foreach (headers_list() as $header) {
+            if (stripos($header, 'Location:') === 0) {
+                header_remove('Location');
+                header('X-Redirect: ' . trim(substr($header, 9)));
+                http_response_code(200);
+                return;
+            }
+        }
+    });
+}
+
 try {
     require APP_PATH . '/Routes.php';
     Flight::start();

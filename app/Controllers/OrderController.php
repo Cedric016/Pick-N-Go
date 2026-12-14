@@ -12,6 +12,7 @@ use App\Core\OrderMails;
 use App\Core\View;
 use App\Models\Customer;
 use App\Models\Category;
+use App\Models\FormSubmission;
 use App\Models\Order;
 use App\Models\Product;
 
@@ -88,6 +89,14 @@ final class OrderController
             $this->redirectWithError('/orders/create', 'Jeton de sécurité invalide. Veuillez réessayer.');
         }
 
+        // Nouvel essai d'un envoi déjà enregistré (réponse perdue) : on montre l'élément, sans en créer un second.
+        $userId = (int) Auth::user()['id'];
+        $formToken = $_POST['form_token'] ?? null;
+        $existingId = FormSubmission::findResult($formToken, $userId, 'order');
+        if ($existingId !== null) {
+            $this->redirectWithFlash('/orders/' . $existingId, 'Cet envoi était déjà enregistré : aucun doublon n’a été créé. Vérifiez son contenu si vous aviez changé votre saisie.');
+        }
+
         $customerId = $canManage
             ? filter_var($_POST['customer_id'] ?? '', FILTER_VALIDATE_INT)
             : $ownCustomerId;
@@ -107,7 +116,7 @@ final class OrderController
             FormState::redirect('order', '/orders/create', ['customer_id' => $customerId, 'lines' => $lines['rows']], $errors);
         }
 
-        $id = Order::create((int) $customerId, $lines['values'], (int) Auth::user()['id']);
+        $id = FormSubmission::create($formToken, $userId, 'order', static fn (): int => Order::create((int) $customerId, $lines['values'], $userId));
         $this->redirectWithFlash('/orders/' . $id, 'La commande a été créée avec succès.');
     }
 
