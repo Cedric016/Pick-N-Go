@@ -85,7 +85,7 @@
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
 | S'inscrire, se connecter | Oui | Oui (déconnexion) | Oui (déconnexion) | Oui (déconnexion) |
-| Voir le catalogue produits | Non (connexion demandée) | Oui | Oui | Oui |
+| Voir le catalogue produits | Oui | Oui | Oui | Oui |
 | Voir et saisir les clients (liste, détail, création, modification) | Non | Oui | Oui | Oui |
 | Supprimer un client (logique) | Non | Non | Oui | Oui |
 | Créer et modifier un produit | Non | Non | Oui | Oui |

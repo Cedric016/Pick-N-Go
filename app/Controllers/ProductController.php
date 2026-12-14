@@ -23,8 +23,9 @@ final class ProductController
 
     public function index(): void
     {
-        Auth::requireRole(...self::READERS);
-        $lowStockOnly = ($_GET['stock'] ?? '') === 'bas';
+        $this->allowVisitors();
+        // Le filtre « stock bas » sert à la gestion : il est ignoré pour un visiteur.
+        $lowStockOnly = Auth::check() && ($_GET['stock'] ?? '') === 'bas';
         View::render('products/index', [
             'title' => 'Catalogue',
             'products' => Product::all($lowStockOnly),
@@ -37,7 +38,7 @@ final class ProductController
 
     public function show(string $id): void
     {
-        Auth::requireRole(...self::READERS);
+        $this->allowVisitors();
         $product = $this->findProduct($id);
 
         View::render('products/show', [
@@ -173,6 +174,17 @@ final class ProductController
         Product::purge((int) $product['id']);
         \App\Models\AuditLog::record('product_purged', (int) Auth::user()['id'], (string) Auth::user()['email'], 'product', (int) $product['id']);
         $this->redirectWithFlash('/products', 'Le produit a été supprimé définitivement.');
+    }
+
+    /**
+     * Le catalogue est public. Pour une personne connectée, le compte est quand même relu en base,
+     * afin que les boutons affichés correspondent à son rôle actuel.
+     */
+    private function allowVisitors(): void
+    {
+        if (Auth::check()) {
+            Auth::requireRole(...self::READERS);
+        }
     }
 
     private function findProduct(string $id): array

@@ -93,10 +93,10 @@ PICK-N-GO/
 ## 4. Routes disponibles
 
 - `/` : accueil
-- `/products` : catalogue des produits actifs avec leur catégorie (connexion requise)
-- `/products?stock=bas` : produits en stock bas (stock inférieur à 10)
+- `/products` : catalogue des produits actifs avec leur catégorie (public, sans connexion)
+- `/products?stock=bas` : produits en stock bas (stock inférieur à 10 ; filtre ignoré pour un visiteur)
 - `/products/create` : création d'un produit (gestionnaire ou administrateur)
-- `/products/{id}` : détail d'un produit (connexion requise)
+- `/products/{id}` : détail d'un produit (public, sans connexion)
 - `/products/{id}/edit` : modification d'un produit (gestionnaire ou administrateur)
 - `/products/{id}/delete` : confirmation puis suppression logique d'un produit (gestionnaire ou administrateur) ; suppression définitive réservée à l'administrateur, bloquée si le produit figure dans une commande
 - `/orders` : liste des commandes (utilisateur connecté ; ses propres commandes pour un utilisateur)
