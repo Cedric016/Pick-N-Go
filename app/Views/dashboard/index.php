@@ -26,6 +26,18 @@ $barWidth = $slot * 0.7;
     <div class="notice error-notice" role="alert"><?= $esc($period['error']) ?></div>
 <?php endif; ?>
 
+<section class="dashboard-alerts" aria-labelledby="alerts-title">
+    <h2 id="alerts-title">Alertes</h2>
+    <?php if ($lowStock > 0): ?>
+        <div class="notice">
+            <strong>Stock bas :</strong>
+            <?= (int) $lowStock ?> <?= $lowStock > 1 ? 'produits ont' : 'produit a' ?> un stock inférieur à <?= (int) $lowStockThreshold ?>.
+        </div>
+    <?php else: ?>
+        <p class="kpi-caption">Aucune alerte pour le moment.</p>
+    <?php endif; ?>
+</section>
+
 <form class="filter-form" method="get" action="/dashboard">
     <div class="period-grid">
         <div class="form-field">

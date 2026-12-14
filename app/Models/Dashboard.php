@@ -38,6 +38,26 @@ final class Dashboard
         return (int) $statement->fetchColumn();
     }
 
+    /**
+     * Produits du catalogue en stock bas (rupture comprise) : état actuel, indépendant de la période.
+     * Comme dans le catalogue, les produits supprimés ou d'une catégorie supprimée sont exclus.
+     */
+    public static function lowStockCount(): int
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT COUNT(*)
+             FROM products p
+             INNER JOIN categories c ON c.id = p.category_id
+             WHERE p.deleted_at IS NULL
+               AND c.deleted_at IS NULL
+               AND p.stock_quantity < :threshold'
+        );
+        $statement->bindValue('threshold', Product::LOW_STOCK_THRESHOLD, \PDO::PARAM_INT);
+        $statement->execute();
+
+        return (int) $statement->fetchColumn();
+    }
+
     /** Chiffre d'affaires : commandes validées ou livrées. Les brouillons et annulées sont exclus. */
     public static function revenue(string $from, string $to): float
     {

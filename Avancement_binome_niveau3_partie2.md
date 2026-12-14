@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 2026-12-14 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | En cours | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -76,7 +76,7 @@ Proposition, à valider par le binôme : non. La corbeille sert à rattraper une
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-14 | … |
 | Alerte de commandes en retard | [ ] | … | … |
 | Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
 | Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
@@ -84,13 +84,18 @@ Proposition, à valider par le binôme : non. La corbeille sert à rattraper une
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur fixe, la même pour tous les produits. Un produit est en stock bas si son stock est strictement inférieur à 10 (`Product::LOW_STOCK_THRESHOLD`), rupture comprise. Les produits supprimés ou d'une catégorie supprimée sont exclus, comme dans le catalogue. Choix à valider par le binôme.
 - Critère d'une commande en retard : …
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*)
+FROM products p
+INNER JOIN categories c ON c.id = p.category_id
+WHERE p.deleted_at IS NULL
+  AND c.deleted_at IS NULL
+  AND p.stock_quantity < :threshold -- 10
 ```
 
 ---

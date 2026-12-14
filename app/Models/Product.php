@@ -8,6 +8,9 @@ use App\Core\Database;
 
 final class Product
 {
+    /** Un produit est en stock bas quand son stock est strictement inférieur à ce seuil. */
+    public const LOW_STOCK_THRESHOLD = 10;
+
     /**
      * Retourne les produits actifs avec leur catégorie.
      * Cette méthode sert de point de départ au catalogue.

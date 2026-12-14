@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\View;
 use App\Models\Dashboard;
+use App\Models\Product;
 use DateTimeImmutable;
 
 final class DashboardController
@@ -31,6 +32,8 @@ final class DashboardController
             'ordersToday' => Dashboard::ordersOnDay($today->format('Y-m-d')),
             'revenue' => Dashboard::revenue($period['from'], $period['to']),
             'pending' => Dashboard::pendingCount(),
+            'lowStock' => Dashboard::lowStockCount(),
+            'lowStockThreshold' => Product::LOW_STOCK_THRESHOLD,
             'series' => $this->buildSeries(
                 $period['from'],
                 $period['to'],
